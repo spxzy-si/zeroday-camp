@@ -44,6 +44,12 @@ If you need to rebuild the VM, see the Chinese docs under [docs/](docs/).
 - Type <code>submit FLAG{...}</code> to submit a flag
 - Stuck? Click **Hint** for three-level hints
 
+### Playtest feedback
+
+- Story: [Story feedback](https://github.com/spxzy-si/zeroday-camp/issues/new?template=story_feedback.md)
+- Technical: [Technical feedback](https://github.com/spxzy-si/zeroday-camp/issues/new?template=tech_feedback.md)
+- Guide: [docs/反馈指南.md](docs/反馈指南.md)
+
 ## Feedback and maintenance
 
 - Public playtest repo: https://github.com/spxzy-si/zeroday-camp

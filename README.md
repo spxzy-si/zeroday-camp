@@ -21,6 +21,7 @@
 - 英文一页说明：[docs/PLAYTEST.en.pdf](docs/PLAYTEST.en.pdf)
 - 贡献指南：[CONTRIBUTING.md](CONTRIBUTING.md)
 - 全流程录像：[docs/assets/full-playthrough.mp4](docs/assets/full-playthrough.mp4)（116 秒，1280×720）
+
 ### 三种运行方式
 
 1. **VirtualBox（完整真实 VM）**：双击 [start.bat](start.bat)；需要本机已有靶机 `ZERODAY-target`（SSH 127.0.0.1:2222，用户 cadet）。
@@ -28,6 +29,12 @@
 3. **演示模式（无 VM）**：打开页面，点终端右上角「演示模式」，可玩序章（模拟终端，非真实环境）。
 
 浏览器：http://127.0.0.1:8766
+
+### 试玩反馈
+
+- 剧情建议：[Story feedback](https://github.com/spxzy-si/zeroday-camp/issues/new?template=story_feedback.md)
+- 技术建议：[Technical feedback](https://github.com/spxzy-si/zeroday-camp/issues/new?template=tech_feedback.md)
+- 完整反馈指南：[docs/反馈指南.md](docs/反馈指南.md)
 
 ### 语言
 
