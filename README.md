@@ -1,5 +1,7 @@
 # 零日训练营 · ZERODAY CAMP
 
+**简体中文** | [English](README.en.md)
+
 > **当前状态：v0.1-playtest 试玩版（2026-11-22）。主线可从序章打到结业。**
 > 9 个任务 / 20 张知识卡 / 7 章；仓库不含虚拟机镜像，需要本机已有 `ZERODAY-target` 靶机。
 > 发布说明见 [docs/RELEASE-v0.1-playtest.md](docs/RELEASE-v0.1-playtest.md)。
