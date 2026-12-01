@@ -112,6 +112,12 @@ python -X utf8 server/app.py
 > 当前默认靶机：ZERODAY-target（SSH 127.0.0.1:2222，用户 cadet）。
 > 干净 VM ZERODAY-camp-gw-01 因多次关机中断安装，暂作为后续任务；先用已装好的克隆靶机推进开发。
 
+## 反馈与维护
+
+- 公开试玩仓：https://github.com/spxzy-si/zeroday-camp
+- 提 issue：https://github.com/spxzy-si/zeroday-camp/issues（报 Bug / 功能建议 / 卡关求助）
+- 维护流程：[docs/维护流程.md](docs/维护流程.md)（issue → 决策提案 → 所有者拍板 → 批量修改 → 发版）
+
 ## 仓库
 
 - GitHub（公开）：https://github.com/spxzy-si/zeroday-camp
