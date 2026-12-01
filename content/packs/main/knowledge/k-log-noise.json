@@ -1,0 +1,43 @@
+{
+  "id": "k-log-noise",
+  "title": "日志里的噪声与信号",
+  "module": "security",
+  "difficulty": 2,
+  "prereq": [
+    "k-linux-grep"
+  ],
+  "tags": [
+    "log",
+    "noise",
+    "evidence"
+  ],
+  "summary": "日志里同时有授权演练和真实攻击；先看来源、时间窗和演练通知，再下结论。",
+  "body": "真实环境里，日志从来不是干净的：监控探针、健康检查、授权红队演练都会留下记录。判断一条记录是不是“信号”，至少看三件事：来源网段是否属于已知演练范围、时间是否落在演练窗口、有没有对应的演练通知。\n\n本关里，auth.log 同时包含 198.51.100.0/24 的演练流量和 203.0.113.47 的真实攻击。不要因为“失败登录多”就直接定罪，也不要因为“有演练”就忽略真实攻击。\n\n最容易错的地方：把噪声当信号，或者把信号当噪声。",
+  "citations": [
+    {
+      "kind": "book",
+      "title": "The Linux Command Line",
+      "author": "William E. Shotts Jr.",
+      "locator": "第 20 章 日志",
+      "url": "https://linuxcommand.org/tlcl.php",
+      "verified": false,
+      "license": "official-free-online"
+    }
+  ],
+  "misconceptions": [
+    "失败登录多就一定是攻击",
+    "有演练通知就代表所有异常都是演练"
+  ],
+  "checkpoint": [
+    {
+      "q": "判断一条登录记录是否来自演练，最可靠的依据是？",
+      "options": [
+        "失败次数多",
+        "来源网段 + 演练通知 + 时间窗",
+        "用户名看起来像测试账号"
+      ],
+      "answer": 1,
+      "explain": "来源、通知、时间窗三件事能互相印证。"
+    }
+  ]
+}

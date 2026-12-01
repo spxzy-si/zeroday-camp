@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>零日训练营 · ZERODAY CAMP</title>
+<link rel="stylesheet" href="vendor/xterm.css" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body class="fx-on">
+<canvas id="bg"></canvas>
+<div class="scanlines"></div>
+<div class="vignette"></div>
+
+<div id="app" class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">0</span>
+      <div class="brand-text">
+        <strong>零日训练营</strong>
+        <span>ZERODAY CAMP · 白帽训练环境</span>
+      </div>
+    </div>
+    <div class="hud">
+      <div class="rankbox">
+        <span class="rank-name" id="rank-name">见习学员</span>
+        <span class="rank-lv" id="rank-lv">L1</span>
+        <div class="xpbar"><i id="xp-fill" style="width:0%"></i></div>
+        <span class="xpnum" id="xp-text">0 / 300</span>
+      </div>
+      <div class="kb-pill" id="kb-pill"><span class="dot"></span><span id="kb-text">服务检测中</span></div>
+      <button class="ghost" id="btn-reset-vm" type="button">重置靶机</button>
+      <button class="ghost" id="btn-help" type="button">帮助</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="panel missions">
+      <div class="panel-head"><h2>任务</h2><span class="meta" id="mission-count">-</span></div>
+      <div class="mission-scroll" id="mission-list"></div>
+
+      <div class="panel-head sub"><h2>当前目标</h2><span class="meta" id="mission-code">-</span></div>
+      <div class="objective-title" id="obj-title">载入中…</div>
+      <ul class="objectives" id="objectives"></ul>
+      <div class="hint-row">
+        <button class="action" id="btn-hint" type="button">提示 <span id="hint-n">0 / 3</span></button>
+        <button class="action" id="btn-brief" type="button">简报</button>
+      </div>
+      <div class="hint-box" id="hint-box"></div>
+    </aside>
+
+    <section class="panel terminal-panel">
+      <div class="term-head">
+        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+        <span class="term-title">cadet@camp-gw-01</span>
+        <span class="term-badge">真实靶机 · VirtualBox</span>
+        <span class="term-status wait" id="term-status">连接中…</span>
+        <button class="term-mini" id="btn-copy" title="复制终端里选中的文本">复制</button>
+        <button class="term-mini" id="btn-paste" title="从剪贴板粘贴（也可 Ctrl+V）">粘贴</button>
+      </div>
+      <div class="term-box"><div id="term"></div></div>
+    </section>
+
+    <aside class="panel side">
+      <div class="panel-head"><h2>任务简报</h2><span class="meta" id="brief-code">-</span></div>
+      <div class="brief" id="brief">选择任务后显示。</div>
+      <div class="panel-head sub"><h2>知识卡</h2><span class="meta" id="knowledge-count">0 张</span></div>
+      <div class="knowledge-list" id="knowledge-list"></div>
+    </aside>
+  </main>
+
+  <footer class="statusbar">
+    <span>靶机 camp-gw-01</span>
+    <span>用户 cadet</span>
+    <span>目录 ~</span>
+    <span>模式 真实 VM · 隔离 · 快照重置</span>
+    <span id="clock"></span>
+  </footer>
+</div>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="modal-title">帮助</h3>
+      <button id="modal-close" class="ghost-btn" type="button">关闭</button>
+    </div>
+    <div id="modal-body" class="modal-body"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="vendor/xterm.js"></script>
+<script src="vendor/addon-fit.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

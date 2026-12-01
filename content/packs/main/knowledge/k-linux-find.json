@@ -1,0 +1,43 @@
+{
+  "id": "k-linux-find",
+  "title": "find 与通配符",
+  "module": "linux",
+  "difficulty": 2,
+  "prereq": [
+    "k-linux-fs"
+  ],
+  "tags": [
+    "linux",
+    "find",
+    "glob"
+  ],
+  "summary": "find 按路径/名字/属性查找文件；-name 支持通配符。",
+  "body": "find 从指定目录向下遍历，按条件找文件。常用：find . -name \"*.log\"、find /home -name \".*\"（找隐藏项）、find . -type f -mtime -1（最近一天修改的文件）。\n\n和 ls 的区别：ls 只看一层，find 会递归。排查时用 find 快速定位“不该存在的文件”。\n\n最容易错的地方：通配符没加引号，被 shell 先展开；或者忘了 -name 只匹配文件名，不匹配路径。",
+  "citations": [
+    {
+      "kind": "book",
+      "title": "The Linux Command Line",
+      "author": "William E. Shotts Jr.",
+      "locator": "第 17 章 查找文件",
+      "url": "https://linuxcommand.org/tlcl.php",
+      "verified": false,
+      "license": "official-free-online"
+    }
+  ],
+  "misconceptions": [
+    "find 和 ls 一样只看当前目录",
+    "通配符不加引号也能可靠工作"
+  ],
+  "checkpoint": [
+    {
+      "q": "要找 /home/cadet 下所有隐藏文件，哪个命令最合适？",
+      "options": [
+        "ls /home/cadet",
+        "find /home/cadet -name \".*\"",
+        "cat /home/cadet"
+      ],
+      "answer": 1,
+      "explain": "find 递归查找，-name \".*\" 匹配以点开头的名字。"
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "id": "m1-1",
+  "chapter": "ch1",
+  "order": 1,
+  "title": "幽灵账户",
+  "codename": "GHOST-01",
+  "npc": "K",
+  "brief": [
+    "K：网关被人动过手脚。",
+    "K：别急着动手，先看清结构。",
+    "K：检查 /home/cadet，特别注意“看不见”的东西。",
+    "K：读出来之后，把 flag 交给我。"
+  ],
+  "objective": "找到隐藏目录里的凭据备份，修复权限并读出来。",
+  "knowledge": [
+    "k-linux-hidden",
+    "k-linux-perm",
+    "k-linux-find",
+    "k-linux-grep"
+  ],
+  "setup": {
+    "host": "camp-gw-01",
+    "user": "cadet",
+    "cwd": "/home/cadet",
+    "vm": "ZERODAY-target",
+    "snapshot": "base-v3",
+    "fs": []
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "title": "列出隐藏文件",
+      "check": {
+        "type": "output_match",
+        "regex": "\\.backup"
+      },
+      "hint": [
+        "ls 默认不显示以点开头的文件。",
+        "用 ls -a 或 ls -la。",
+        "输入：ls -la"
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "递归查找隐藏项",
+      "check": {
+        "type": "command_used",
+        "command": "find"
+      },
+      "hint": [
+        "除了 .backup，还有没有别的隐藏项？",
+        "find 可以递归找，-name 匹配名字。",
+        "输入：find /home/cadet -name \".*\" -maxdepth 2"
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "查看权限位",
+      "check": {
+        "type": "output_match",
+        "regex": "^(0|000)\\b"
+      },
+      "hint": [
+        "先看 creds.txt 的权限。",
+        "stat -c '%a' 文件 可以只看八进制权限。",
+        "输入：stat -c '%a %U %n' .backup/creds.txt"
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "尝试读取",
+      "check": {
+        "type": "output_match",
+        "regex": "Permission denied"
+      },
+      "hint": [
+        "直接读会怎样？",
+        "权限不够时 cat 会报 Permission denied。",
+        "输入：cat .backup/creds.txt"
+      ]
+    },
+    {
+      "id": "s5",
+      "title": "查看时间线",
+      "check": {
+        "type": "file_read",
+        "path": "/home/cadet/notes.txt"
+      },
+      "hint": [
+        "notes.txt 里有时间线。",
+        "cat 读它，注意 03:10 这个时间。",
+        "输入：cat notes.txt"
+      ]
+    },
+    {
+      "id": "s6",
+      "title": "回答：目录创建时间",
+      "check": {
+        "type": "answer",
+        "value": "03:10"
+      },
+      "hint": [
+        "notes.txt 写了 .backup 的创建时间。",
+        "格式是 HH:MM。",
+        "输入：answer 03:10"
+      ]
+    },
+    {
+      "id": "s7",
+      "title": "修复权限",
+      "check": {
+        "type": "file_state",
+        "path": "/home/cadet/.backup/creds.txt",
+        "mode": "600"
+      },
+      "hint": [
+        "只有所有者需要读写。",
+        "600 表示所有者 rw-，组和其他无权限。",
+        "输入：chmod 600 .backup/creds.txt"
+      ]
+    },
+    {
+      "id": "s8",
+      "title": "读取凭据",
+      "check": {
+        "type": "output_match",
+        "regex": "FLAG\\{gh0st_1n_th3_sh3ll\\}"
+      },
+      "hint": [
+        "权限修好后就能读了。",
+        "cat 读文件，找 token 那一行。",
+        "输入：cat .backup/creds.txt"
+      ]
+    }
+  ],
+  "flag": "FLAG{gh0st_1n_th3_sh3ll}",
+  "reward": {
+    "xp": 180,
+    "unlock": null
+  },
+  "debrief": "隐藏文件不是删除，只是命名约定；真正的敏感文件还要看权限位。最容易错的地方：用 777 当万能修复——那是把门拆了。"
+}

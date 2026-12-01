@@ -1,0 +1,39 @@
+{
+  "id": "k-complexity",
+  "title": "复杂度直觉：O(n) 与 O(log n)",
+  "module": "algo",
+  "difficulty": 1,
+  "prereq": [],
+  "tags": [
+    "algorithm",
+    "complexity"
+  ],
+  "summary": "线性扫描看 n 次，二分看 log n 次；数据量越大差距越明显。",
+  "body": "复杂度描述的是“输入变大时，工作量怎么涨”。线性扫描要检查 n 个元素，是 O(n)；二分每次砍一半，是 O(log n)。\n\n1000 个元素时，线性最多 1000 次，二分最多约 10 次；100 万个元素时，线性 100 万次，二分约 20 次。差别不在常数，而在增长方式。\n\n最容易错的地方：只看代码“短不短”，不看它随数据量怎么增长。",
+  "citations": [
+    {
+      "kind": "book",
+      "title": "算法图解",
+      "author": "Aditya Bhargava",
+      "locator": "第 1 章 大 O 表示法",
+      "license": "user-owned",
+      "verified": false
+    }
+  ],
+  "misconceptions": [
+    "代码行数少就一定快",
+    "O(log n) 和 O(n) 在小数据上没区别，所以永远没区别"
+  ],
+  "checkpoint": [
+    {
+      "q": "100 万个有序元素里查找，二分大约需要多少次比较？",
+      "options": [
+        "100 万次",
+        "约 20 次",
+        "约 1000 次"
+      ],
+      "answer": 1,
+      "explain": "log2(1,000,000) 约为 20。"
+    }
+  ]
+}

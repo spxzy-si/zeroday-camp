@@ -1,0 +1,42 @@
+{
+  "id": "k-c-struct",
+  "title": "结构体布局与相邻字段",
+  "module": "c",
+  "difficulty": 2,
+  "prereq": [
+    "k-c-pointer"
+  ],
+  "tags": [
+    "c",
+    "struct",
+    "memory"
+  ],
+  "summary": "结构体字段按声明顺序排列，中间可能有对齐填充；越界写可能覆盖下一个字段。",
+  "body": "结构体的字段按声明顺序存放，编译器会按对齐要求插入填充字节。比如 char name[8]; char marker; int value; 里，name 后面紧挨着 marker，越界写 name[8] 正好写到 marker。\n\n这意味着“越界”不一定写到很远的地方，它经常悄悄改掉相邻字段，让程序输出一个看起来“莫名其妙”的值。排查时先对照结构体布局，再看哪个字段被改了。\n\n最容易错的地方：只看数组本身，不看它后面接着什么。",
+  "citations": [
+    {
+      "kind": "book",
+      "title": "C语言程序设计：现代方法（第 2 版）",
+      "author": "K.N. King",
+      "locator": "第 16 章 结构体",
+      "license": "user-owned",
+      "verified": false
+    }
+  ],
+  "misconceptions": [
+    "结构体字段之间没有空隙",
+    "越界只会影响数组自己"
+  ],
+  "checkpoint": [
+    {
+      "q": "char name[8]; char marker; 中 name[8] 最可能覆盖谁？",
+      "options": [
+        "marker",
+        "返回地址",
+        "不会覆盖任何东西"
+      ],
+      "answer": 0,
+      "explain": "name 后紧挨着 marker。"
+    }
+  ]
+}

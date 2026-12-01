@@ -1,0 +1,114 @@
+{
+  "id": "m5-1",
+  "chapter": "ch5",
+  "order": 1,
+  "title": "边界的二分",
+  "codename": "ALGO-01",
+  "npc": "K",
+  "brief": [
+    "K：工具在有序数组里找目标，现在返回 -1。",
+    "K：先跑一遍，再看循环条件。",
+    "K：只改边界，不要重写整个函数。"
+  ],
+  "objective": "修复 bsearch.py 的循环边界，让目标 9990 返回下标 999。",
+  "knowledge": [
+    "k-bisect",
+    "k-complexity",
+    "k-loop-invariant"
+  ],
+  "setup": {
+    "host": "camp-gw-01",
+    "user": "cadet",
+    "cwd": "/home/cadet",
+    "vm": "ZERODAY-target",
+    "snapshot": "base-v3",
+    "fs": []
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "title": "阅读二分实现",
+      "check": {
+        "type": "file_read",
+        "path": "/home/cadet/tools/bsearch.py"
+      },
+      "hint": [
+        "先读代码，注意 while 条件。",
+        "cat 读它，看 low/high 怎么收敛。",
+        "输入：cat tools/bsearch.py"
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "运行看现象",
+      "check": {
+        "type": "output_match",
+        "regex": "^-1$"
+      },
+      "hint": [
+        "跑一下，目标在末尾。",
+        "python3 执行脚本。",
+        "输入：python3 tools/bsearch.py"
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "定位循环条件",
+      "check": {
+        "type": "output_match",
+        "regex": "while low < high"
+      },
+      "hint": [
+        "用 grep 找 while。",
+        "grep -n 显示行号。",
+        "输入：grep -n \"while low < high\" tools/bsearch.py"
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "回答：正确条件",
+      "check": {
+        "type": "answer",
+        "value": "low <= high"
+      },
+      "hint": [
+        "low==high 时还要检查最后一个元素。",
+        "把 < 改成 <=。",
+        "输入：answer low <= high"
+      ]
+    },
+    {
+      "id": "s5",
+      "title": "最小修复",
+      "check": {
+        "type": "file_content",
+        "path": "/home/cadet/tools/bsearch.py",
+        "regex": "low <= high"
+      },
+      "hint": [
+        "只改循环条件。",
+        "sed -i 做替换。",
+        "输入：sed -i 's/while low < high/while low <= high/' tools/bsearch.py"
+      ]
+    },
+    {
+      "id": "s6",
+      "title": "重新验证",
+      "check": {
+        "type": "output_match",
+        "regex": "^999$"
+      },
+      "hint": [
+        "再跑一次。",
+        "目标 9990 在下标 999。",
+        "输入：python3 tools/bsearch.py"
+      ]
+    }
+  ],
+  "flag": "FLAG{b1n4ry_b0und4ry}",
+  "reward": {
+    "xp": 220,
+    "unlock": null
+  },
+  "debrief": "while low < high 会在 low==high 时提前退出，最后一个候选元素没被检查；改成 low <= high 才能覆盖单元素区间。"
+}

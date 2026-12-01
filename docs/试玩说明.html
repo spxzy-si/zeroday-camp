@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>零日训练营 · 试玩说明</title>
+<style>
+  @page { size: A4; margin: 12mm 13mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 9.6pt; line-height: 1.5; color: #1d2b2e; }
+  h1 { font-size: 20pt; margin: 0 0 2mm; color: #0b3d2e; letter-spacing: .5px; }
+  .sub { color: #5b6f73; font-size: 9pt; margin-bottom: 4mm; }
+  h2 { font-size: 11pt; margin: 4mm 0 1.5mm; padding-left: 2.5mm; border-left: 3px solid #2f9e6a; color: #0b3d2e; }
+  p { margin: 1.2mm 0; }
+  ul { margin: 1.5mm 0 1.5mm 5mm; padding: 0; }
+  li { margin: 0.6mm 0; }
+  code { font-family: Consolas, "Courier New", monospace; background: #eef5f1; color: #146b47; padding: 0 1mm; border-radius: 2px; font-size: 9.5pt; }
+  pre { font-family: Consolas, "Courier New", monospace; background: #0d1b1a; color: #b9f6d0; padding: 2.4mm 3mm; border-radius: 3px; font-size: 9pt; line-height: 1.45; margin: 1.5mm 0; white-space: pre-wrap; }
+  .note { background: #f5faf7; border: 1px solid #cfe6da; padding: 3mm 4mm; border-radius: 3px; margin: 2mm 0; }
+  .two { display: flex; gap: 6mm; }
+  .two > div { flex: 1; }
+  .foot { margin-top: 6mm; padding-top: 2.5mm; border-top: 1px solid #d8e6df; color: #6b7f83; font-size: 8.8pt; display: flex; justify-content: space-between; }
+  @media print { .no-print { display: none; } body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+</style>
+</head>
+<body>
+  <h1>零日训练营 · 试玩说明</h1>
+  <div class="sub">v0.1-playtest ｜ 2026-11-22 ｜ 剧情驱动的白帽黑客训练 · 真实 Linux 终端</div>
+
+  <h2>这是什么</h2>
+  <p>你扮演零号学员，在一台本地 Debian 靶机上完成 K 派发的 <b>9 个任务</b>。每个任务都在真实终端里操作，目标会自动打勾；找到 flag 后输入 <code>submit</code> 提交。全部完成后弹出「结业评估」。</p>
+
+  <h2>开始之前</h2>
+  <ul>
+    <li>靶机已由发布者配置好：VirtualBox 虚拟机 <code>ZERODAY-target</code>，SSH <code>127.0.0.1:2222</code>。</li>
+    <li>本机需要 Python 3 和浏览器。</li>
+    <li>仓库不含虚拟机镜像；换机器需要先按 README 重建靶机。</li>
+  </ul>
+
+  <h2>启动</h2>
+  <p>双击 <code>start.bat</code>，或在项目目录运行：</p>
+  <pre>python -X utf8 server/app.py</pre>
+  <p>浏览器打开 <code>http://127.0.0.1:8766</code>，等右上角显示「靶机在线 · SSH 就绪」后再开始。</p>
+
+  <h2>怎么玩</h2>
+  <ul>
+    <li>左侧选任务，中间是真实 SSH 终端，右侧是任务简报和知识卡。</li>
+    <li>flag 长这样：<code>FLAG{...}</code>，找到后在终端输入 <code>submit FLAG{...}</code>。</li>
+    <li>卡住了点左下「提示」，按方向 → 知识点 → 接近答案三级给。</li>
+    <li>终端快捷键：Tab 补全，↑/↓ 翻历史，Ctrl+V / 右键 / 中键粘贴，Ctrl+Shift+C 复制选中。</li>
+    <li>玩坏了点右上角「重置靶机」，等约 30 秒。</li>
+  </ul>
+
+  <h2>前 5 分钟</h2>
+  <p>在终端依次输入：</p>
+  <pre>ls
+cat README.first
+whoami</pre>
+  <p>flag 就在 <code>README.first</code> 里，自己找出来，然后 <code>submit</code>。完成序章后，左侧会自动解锁第一章「幽灵账户」。</p>
+
+  <div class="two">
+    <div>
+      <h2>这一版的边界</h2>
+      <ul>
+        <li>9 个任务 / 20 张知识卡 / 7 章；主线完整，但内容密度还是骨架。</li>
+        <li>AI 导师、知识库联动、支线 DLC 尚未接入。</li>
+        <li>判分覆盖命令输出、文件权限、文件内容、answer 和 flag；异常输入可能还有遗漏。</li>
+      </ul>
+    </div>
+    <div>
+      <h2>反馈请重点说</h2>
+      <ul>
+        <li>哪一关卡住了？提示够不够？</li>
+        <li>40 分钟一个任务的体感是否接近？</li>
+        <li>终端、文件、权限、编译是否像真机？</li>
+        <li>K 的语气和任务简报是否可信？</li>
+        <li>有没有判分误判、命令异常、重置/粘贴问题？</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>遇到问题</h2>
+  <ul>
+    <li>「连接已断开」：刷新页面；不行就点「重置靶机」。</li>
+    <li>重置后终端没反应：等 30 秒，确认右上角变成「SSH 已连接」。</li>
+    <li>右键粘贴没反应：浏览器可能拦截剪贴板，用 Ctrl+V 或右上角「粘贴」按钮。</li>
+    <li>不要用外部 SSH 客户端直接连靶机做任务；判分在游戏页面里。</li>
+  </ul>
+
+  <div class="foot"><span>零日训练营 · ZERODAY CAMP</span><span>内部试玩 · 请勿外传</span></div>
+</body>
+</html>

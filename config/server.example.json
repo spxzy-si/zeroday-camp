@@ -1,0 +1,21 @@
+{
+  "http": {
+    "host": "127.0.0.1",
+    "port": 8766
+  },
+  "ws": {
+    "host": "127.0.0.1",
+    "port": 8767
+  },
+  "vm": {
+    "name": "ZERODAY-target",
+    "vbm": "E:\\vb\\VBoxManage.exe",
+    "snapshot": "base-v3"
+  },
+  "ssh": {
+    "host": "127.0.0.1",
+    "port": 2222,
+    "user": "cadet",
+    "password": "cadet123"
+  }
+}

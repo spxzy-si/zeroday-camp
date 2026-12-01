@@ -1,0 +1,128 @@
+{
+  "id": "m6-1",
+  "chapter": "ch6",
+  "order": 1,
+  "title": "最小权限",
+  "codename": "SEC-01",
+  "npc": "K",
+  "brief": [
+    "K：web 服务的配置太松了。",
+    "K：监听地址、调试开关、密钥权限，一项一项收紧。",
+    "K：改完让 check.py 说 OK。"
+  ],
+  "objective": "把 BIND 改回 127.0.0.1、关闭 DEBUG、secret.key 权限 600，并让 check.py 输出 OK。",
+  "knowledge": [
+    "k-least-priv",
+    "k-secret"
+  ],
+  "setup": {
+    "host": "camp-gw-01",
+    "user": "cadet",
+    "cwd": "/home/cadet",
+    "vm": "ZERODAY-target",
+    "snapshot": "base-v3",
+    "fs": []
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "title": "查看 web 目录",
+      "check": {
+        "type": "output_match",
+        "regex": "secret\\.key"
+      },
+      "hint": [
+        "先看目录里有什么、权限如何。",
+        "ls -la web。",
+        "输入：ls -la web"
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "阅读配置",
+      "check": {
+        "type": "file_read",
+        "path": "/home/cadet/web/config.py"
+      },
+      "hint": [
+        "看 BIND 和 DEBUG。",
+        "cat 读它。",
+        "输入：cat web/config.py"
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "运行检查",
+      "check": {
+        "type": "output_match",
+        "regex": "ISSUES"
+      },
+      "hint": [
+        "有个 check.py。",
+        "python3 跑它。",
+        "输入：python3 web/check.py"
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "只监听本机",
+      "check": {
+        "type": "file_content",
+        "path": "/home/cadet/web/config.py",
+        "regex": "127\\.0\\.0\\.1"
+      },
+      "hint": [
+        "BIND 改成 127.0.0.1。",
+        "sed -i 替换。",
+        "输入：sed -i 's/0.0.0.0/127.0.0.1/' web/config.py"
+      ]
+    },
+    {
+      "id": "s5",
+      "title": "关闭 DEBUG",
+      "check": {
+        "type": "file_content",
+        "path": "/home/cadet/web/config.py",
+        "regex": "DEBUG = False"
+      },
+      "hint": [
+        "DEBUG 改成 False。",
+        "sed -i 替换。",
+        "输入：sed -i 's/DEBUG = True/DEBUG = False/' web/config.py"
+      ]
+    },
+    {
+      "id": "s6",
+      "title": "收紧密钥权限",
+      "check": {
+        "type": "file_state",
+        "path": "/home/cadet/web/secret.key",
+        "mode": "600"
+      },
+      "hint": [
+        "密钥只给所有者读写。",
+        "chmod 600。",
+        "输入：chmod 600 web/secret.key"
+      ]
+    },
+    {
+      "id": "s7",
+      "title": "重新检查",
+      "check": {
+        "type": "output_match",
+        "regex": "^OK$"
+      },
+      "hint": [
+        "再跑 check.py。",
+        "应该输出 OK。",
+        "输入：python3 web/check.py"
+      ]
+    }
+  ],
+  "flag": "FLAG{l34st_pr1v1l3g3}",
+  "reward": {
+    "xp": 240,
+    "unlock": "m6-2"
+  },
+  "debrief": "最小权限：只监听需要的地址、关掉调试、密钥 600。每改一项都验证，最后让检查脚本说 OK。"
+}

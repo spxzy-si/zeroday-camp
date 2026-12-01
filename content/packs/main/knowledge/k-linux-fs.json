@@ -1,0 +1,41 @@
+{
+  "id": "k-linux-fs",
+  "title": "文件系统与路径",
+  "module": "linux",
+  "difficulty": 1,
+  "prereq": [],
+  "tags": [
+    "linux",
+    "filesystem",
+    "path"
+  ],
+  "summary": "Linux 用一棵树组织文件；搞清 pwd/ls/cd 和绝对/相对路径，才谈得上排查。",
+  "body": "Linux 的文件系统是一棵以 / 为根的树。/home/cadet 是你的家目录，~ 是它的简写。\n\n三个最常用的命令：pwd 显示当前位置；ls 列出目录内容；cd 切换目录。路径分绝对路径（以 / 开头，如 /home/cadet/notes.txt）和相对路径（相对当前目录，如 notes.txt 或 ../etc）。\n\n最容易错的地方：不知道自己在哪就乱敲命令。先 pwd，再 ls，最后再动手。",
+  "citations": [
+    {
+      "kind": "book",
+      "title": "The Linux Command Line",
+      "author": "William E. Shotts Jr.",
+      "locator": "第 2–3 章",
+      "url": "https://linuxcommand.org/tlcl.php",
+      "verified": false,
+      "license": "official-free-online"
+    }
+  ],
+  "misconceptions": [
+    "以为 ~ 是随便一个目录（它固定指当前用户的家目录）",
+    "把相对路径当成绝对路径用"
+  ],
+  "checkpoint": [
+    {
+      "q": "当前在 /home/cadet，执行 cd .. 后会到哪里？",
+      "options": [
+        "/home",
+        "/",
+        "/home/cadet/.."
+      ],
+      "answer": 0,
+      "explain": ".. 表示上一级目录，/home/cadet 的上一级是 /home。"
+    }
+  ]
+}

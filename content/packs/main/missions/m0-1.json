@@ -1,0 +1,73 @@
+{
+  "id": "m0-1",
+  "chapter": "ch0",
+  "order": 1,
+  "title": "入职",
+  "codename": "FIRST-DAY",
+  "npc": "K",
+  "brief": [
+    "K：欢迎。我是 K，第七响应组组长。",
+    "K：从今天起，你在这台机器上练。它叫 camp-gw-01，是镜像，不是生产。",
+    "K：先做一件事——把这里看清楚。ls、cat、whoami，够用了。",
+    "K：读完须知，把 flag 交上来。"
+  ],
+  "objective": "熟悉训练环境：看清目录、读训练须知、确认身份、提交 flag。",
+  "knowledge": [
+    "k-linux-fs"
+  ],
+  "setup": {
+    "host": "camp-gw-01",
+    "user": "cadet",
+    "cwd": "/home/cadet",
+    "vm": "ZERODAY-target",
+    "snapshot": "base-v3",
+    "fs": []
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "title": "查看当前目录",
+      "check": {
+        "type": "command_used",
+        "command": "ls"
+      },
+      "hint": [
+        "先看看当前目录里有什么。",
+        "ls 列目录；不知道自己在哪就先 pwd。",
+        "输入：ls"
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "读取训练须知",
+      "check": {
+        "type": "file_read",
+        "path": "/home/cadet/README.first"
+      },
+      "hint": [
+        "目录里有个 README.first。",
+        "cat 用来读文本文件。",
+        "输入：cat README.first"
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "确认身份",
+      "check": {
+        "type": "command_used",
+        "command": "whoami"
+      },
+      "hint": [
+        "确认你现在是谁。",
+        "whoami 会打印当前用户名。",
+        "输入：whoami"
+      ]
+    }
+  ],
+  "flag": "FLAG{w3lc0me_c4det_0}",
+  "reward": {
+    "xp": 120,
+    "unlock": "m1-1"
+  },
+  "debrief": "训练网关是镜像，不是生产。但镜像里的东西，有时候比生产还诚实。"
+}

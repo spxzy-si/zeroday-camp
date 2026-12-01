@@ -1,0 +1,43 @@
+{
+  "id": "k-linux-hidden",
+  "title": "隐藏文件与 ls -a",
+  "module": "linux",
+  "difficulty": 1,
+  "prereq": [
+    "k-linux-fs"
+  ],
+  "tags": [
+    "linux",
+    "hidden",
+    "ls"
+  ],
+  "summary": "以点开头的文件是隐藏文件；ls 默认不显示，要用 ls -a 或 ls -la。",
+  "body": "在 Linux 里，文件名以 . 开头就是“隐藏文件”，比如 .backup、.bashrc。它不是加密，也不是删除，只是命名约定，让默认的 ls 不显示。\n\n查看隐藏文件：ls -a（显示全部）或 ls -la（长格式 + 全部）。排查异常时，先看隐藏项，再看权限和时间。\n\n最容易错的地方：以为 ls 看到的就是全部。",
+  "citations": [
+    {
+      "kind": "book",
+      "title": "The Linux Command Line",
+      "author": "William E. Shotts Jr.",
+      "locator": "第 3 章",
+      "url": "https://linuxcommand.org/tlcl.php",
+      "verified": false,
+      "license": "official-free-online"
+    }
+  ],
+  "misconceptions": [
+    "把隐藏文件当成“系统文件”，不敢看",
+    "以为 ls -a 会显示文件内容"
+  ],
+  "checkpoint": [
+    {
+      "q": "哪个命令能看到 .backup 目录？",
+      "options": [
+        "ls",
+        "ls -a",
+        "cat .backup"
+      ],
+      "answer": 1,
+      "explain": "ls -a 才会显示以点开头的隐藏项。"
+    }
+  ]
+}

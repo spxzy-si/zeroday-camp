@@ -1,0 +1,41 @@
+{
+  "id": "k-c-pointer",
+  "title": "C 数组、指针与边界",
+  "module": "c",
+  "difficulty": 2,
+  "prereq": [],
+  "tags": [
+    "c",
+    "pointer",
+    "array",
+    "bounds"
+  ],
+  "summary": "数组下标从 0 开始，长度 N 的数组合法下标是 0..N-1；越界写会踩到相邻内存。",
+  "body": "C 的数组不检查边界：声明 char name[8] 后，合法下标只有 0 到 7。写 name[8] 不会报错，而是写到数组后面的内存里——可能是另一个字段、栈上的返回地址，或者别的变量。\n\n数组名在大多数表达式里会退化成指向首元素的指针，所以 name 和 &name[0] 常被视为同一地址；但 sizeof(name) 仍是整个数组的大小。理解这一点，才能看懂越界为什么不会立刻崩溃。\n\n最容易错的地方：把“能编译、能运行”当成“没问题”。",
+  "citations": [
+    {
+      "kind": "book",
+      "title": "C Primer Plus（第 6 版）",
+      "author": "Stephen Prata",
+      "locator": "第 10 章 数组与指针",
+      "license": "user-owned",
+      "verified": false
+    }
+  ],
+  "misconceptions": [
+    "越界一定会崩溃",
+    "编译器会替数组检查边界"
+  ],
+  "checkpoint": [
+    {
+      "q": "char name[8] 的合法下标范围是？",
+      "options": [
+        "1..8",
+        "0..7",
+        "0..8"
+      ],
+      "answer": 1,
+      "explain": "长度 8 的数组下标是 0 到 7。"
+    }
+  ]
+}

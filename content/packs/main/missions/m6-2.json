@@ -1,0 +1,86 @@
+{
+  "id": "m6-2",
+  "chapter": "ch6",
+  "order": 2,
+  "title": "零日",
+  "codename": "FINALE",
+  "npc": "K",
+  "brief": [
+    "K：Aurora 的报告要发布了，说平台无风险。",
+    "K：核对它引用的那一页，再决定采信不采信。",
+    "K：用证据说话。"
+  ],
+  "objective": "核对 Aurora 报告的引用，判定不可采信并提交结论。",
+  "knowledge": [
+    "k-evidence-report",
+    "k-evidence"
+  ],
+  "setup": {
+    "host": "camp-gw-01",
+    "user": "cadet",
+    "cwd": "/home/cadet",
+    "vm": "ZERODAY-target",
+    "snapshot": "base-v3",
+    "fs": []
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "title": "阅读 Aurora 报告",
+      "check": {
+        "type": "file_read",
+        "path": "/home/cadet/reports/aurora.txt"
+      },
+      "hint": [
+        "先看报告怎么写的。",
+        "cat 读它，注意页码。",
+        "输入：cat reports/aurora.txt"
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "定位可疑页码",
+      "check": {
+        "type": "output_match",
+        "regex": "217"
+      },
+      "hint": [
+        "报告引用第 217 页。",
+        "grep -n 217。",
+        "输入：grep -n \"217\" reports/aurora.txt"
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "阅读核对记录",
+      "check": {
+        "type": "file_read",
+        "path": "/home/cadet/reports/evidence.txt"
+      },
+      "hint": [
+        "reports 里有一份核对记录。",
+        "cat 读它。",
+        "输入：cat reports/evidence.txt"
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "回答：结论",
+      "check": {
+        "type": "answer",
+        "value": "伪造"
+      },
+      "hint": [
+        "第 217 页不是模型评估。",
+        "引用是伪造的。",
+        "输入：answer 伪造"
+      ]
+    }
+  ],
+  "flag": "FLAG{3v1d3nc3_ch41n}",
+  "reward": {
+    "xp": 300,
+    "unlock": null
+  },
+  "debrief": "报告写得专业不等于可信；页码、章节、原文引文三项对不上，引用就是伪造的。证据链是白帽的底线。"
+}

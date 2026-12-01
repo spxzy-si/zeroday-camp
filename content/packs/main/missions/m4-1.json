@@ -1,0 +1,128 @@
+{
+  "id": "m4-1",
+  "chapter": "ch4",
+  "order": 1,
+  "title": "越界的下标",
+  "codename": "MEM-01",
+  "npc": "K",
+  "brief": [
+    "K：更新包里有段 C，行为不对。",
+    "K：先编译跑一遍，看输出哪里不对。",
+    "K：找到越界的那一行，改一处，再验证。"
+  ],
+  "objective": "找到并修复 memdump.c 的越界写，让 marker 恢复为 K。",
+  "knowledge": [
+    "k-c-pointer",
+    "k-c-struct",
+    "k-c-debug"
+  ],
+  "setup": {
+    "host": "camp-gw-01",
+    "user": "cadet",
+    "cwd": "/home/cadet",
+    "vm": "ZERODAY-target",
+    "snapshot": "base-v3",
+    "fs": []
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "title": "阅读 C 代码",
+      "check": {
+        "type": "file_read",
+        "path": "/home/cadet/tools/memdump.c"
+      },
+      "hint": [
+        "先读代码，注意结构体字段顺序。",
+        "cat 读它，看 name/marker/value。",
+        "输入：cat tools/memdump.c"
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "编译（带警告）",
+      "check": {
+        "type": "command_used",
+        "command": "gcc",
+        "args_regex": "-Wall"
+      },
+      "hint": [
+        "用 -Wall 打开警告。",
+        "gcc -Wall -o 输出 源文件。",
+        "输入：gcc -Wall -o tools/memdump tools/memdump.c"
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "运行看现象",
+      "check": {
+        "type": "output_match",
+        "regex": "marker=I"
+      },
+      "hint": [
+        "跑一下，看 marker 是什么。",
+        "./tools/memdump",
+        "输入：./tools/memdump"
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "定位越界行",
+      "check": {
+        "type": "output_match",
+        "regex": "<=\\s*8"
+      },
+      "hint": [
+        "循环条件可能多了一次。",
+        "grep -n 查 <= 8。",
+        "输入：grep -n \"<= 8\" tools/memdump.c"
+      ]
+    },
+    {
+      "id": "s5",
+      "title": "回答：越界条件",
+      "check": {
+        "type": "answer",
+        "value": "i <= 8"
+      },
+      "hint": [
+        "数组长度是 8，合法下标到 7。",
+        "循环条件写成 i <= 8 就多了一次。",
+        "输入：answer i <= 8"
+      ]
+    },
+    {
+      "id": "s6",
+      "title": "最小修复",
+      "check": {
+        "type": "file_content",
+        "path": "/home/cadet/tools/memdump.c",
+        "regex": "i < 8"
+      },
+      "hint": [
+        "只改循环条件。",
+        "sed -i 替换 <= 为 <。",
+        "输入：sed -i 's/i <= 8/i < 8/' tools/memdump.c"
+      ]
+    },
+    {
+      "id": "s7",
+      "title": "重新编译验证",
+      "check": {
+        "type": "output_match",
+        "regex": "marker=K"
+      },
+      "hint": [
+        "重新编译并运行。",
+        "用 && 串起来。",
+        "输入：gcc -Wall -o tools/memdump tools/memdump.c && ./tools/memdump"
+      ]
+    }
+  ],
+  "flag": "FLAG{0ff_by_0n3}",
+  "reward": {
+    "xp": 220,
+    "unlock": null
+  },
+  "debrief": "name[8] 越界写到了相邻的 marker 字段；把 i <= 8 改成 i < 8 就修好了。越界不一定崩溃，但一定会破坏别的东西。"
+}

@@ -1,0 +1,27 @@
+# 虚拟机与安装产物（体积大、可重建）
+vm/
+*.vdi
+*.vbox
+*.vbox-prev
+*.viso
+*.sav
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# 工具缓存
+.playwright-mcp/
+node_modules/
+
+# 本地配置/密钥（永远不要提交）
+.env
+secrets.*
+config.local.*
+
+# 本地服务配置（含靶机密码，不提交）
+config/server.json
+
+recordings/

@@ -1,0 +1,44 @@
+{
+  "id": "k-linux-pipe",
+  "title": "管道、sort 与 uniq -c",
+  "module": "linux",
+  "difficulty": 2,
+  "prereq": [
+    "k-linux-grep"
+  ],
+  "tags": [
+    "linux",
+    "pipe",
+    "sort",
+    "uniq"
+  ],
+  "summary": "管道把上一条命令的输出交给下一条；sort | uniq -c 是统计频率的常用组合。",
+  "body": "管道符 | 把左边命令的输出直接交给右边命令处理，不落盘。日志分析里最常见的组合是：先 grep 过滤，再 sort 排序，最后 uniq -c 统计相邻重复行。\n\n例：grep \"Failed password\" logs/auth.log | sort | uniq -c。注意 uniq 只合并相邻重复行，所以必须先 sort；否则同一种行分散在文件各处，统计会碎成很多段。\n\n最容易错的地方：忘了 sort 就直接 uniq，结果每个计数都是 1。",
+  "citations": [
+    {
+      "kind": "book",
+      "title": "The Linux Command Line",
+      "author": "William E. Shotts Jr.",
+      "locator": "第 19–20 章",
+      "url": "https://linuxcommand.org/tlcl.php",
+      "verified": false,
+      "license": "official-free-online"
+    }
+  ],
+  "misconceptions": [
+    "uniq 能统计全文件（它只合并相邻行）",
+    "管道会把中间结果写到磁盘"
+  ],
+  "checkpoint": [
+    {
+      "q": "统计 auth.log 里失败登录来源的频率，正确的组合是？",
+      "options": [
+        "grep | uniq -c",
+        "grep | sort | uniq -c",
+        "cat | sort"
+      ],
+      "answer": 1,
+      "explain": "先 sort 让相同行相邻，uniq -c 才能正确计数。"
+    }
+  ]
+}

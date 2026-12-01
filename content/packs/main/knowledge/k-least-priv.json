@@ -1,0 +1,40 @@
+{
+  "id": "k-least-priv",
+  "title": "最小权限与默认安全",
+  "module": "security",
+  "difficulty": 2,
+  "prereq": [],
+  "tags": [
+    "security",
+    "least-privilege",
+    "config"
+  ],
+  "summary": "服务只监听需要的地址，调试开关默认关闭，权限按最小需要给。",
+  "body": "最小权限原则：一个服务只拿到完成工作所需的最小能力。Web 服务默认监听 127.0.0.1 而不是 0.0.0.0，意味着只有本机能访问；DEBUG 默认关闭，避免错误页泄露路径、变量和堆栈。\n\n配置收紧的顺序：先看监听地址，再看调试开关，最后看文件和目录权限。每改一项都要验证——不要一次改五处。\n\n最容易错的地方：为了“方便调试”把 0.0.0.0 + DEBUG 带到生产。",
+  "citations": [
+    {
+      "kind": "book",
+      "title": "白帽子讲Web安全（第 2 版）",
+      "author": "吴翰清",
+      "locator": "第 1 章 安全世界观",
+      "license": "user-owned",
+      "verified": false
+    }
+  ],
+  "misconceptions": [
+    "监听 0.0.0.0 只是“更方便”",
+    "DEBUG 只影响日志多少"
+  ],
+  "checkpoint": [
+    {
+      "q": "本机开发服务最稳妥的监听地址是？",
+      "options": [
+        "0.0.0.0",
+        "127.0.0.1",
+        "公网 IP"
+      ],
+      "answer": 1,
+      "explain": "只监听本机，减少暴露面。"
+    }
+  ]
+}

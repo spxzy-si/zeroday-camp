@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "main",
+  "title": "零日训练营 · 主线",
+  "version": "0.1.0",
+  "locale": "zh-CN",
+  "description": "序章与第一章「幽灵账户」的垂直切片内容包（真实 VirtualBox 靶机）。",
+  "chapters": [
+    {
+      "id": "ch0",
+      "order": 0,
+      "title": "序章 · 接触",
+      "summary": "入职日；训练网关 camp-gw-01 出现异常。",
+      "missions": [
+        "m0-1"
+      ]
+    },
+    {
+      "id": "ch1",
+      "order": 1,
+      "title": "第一章 · 权限的边界",
+      "summary": "隐藏账户与异常权限；第一个真实告警。",
+      "missions": [
+        "m1-1"
+      ]
+    },
+    {
+      "id": "ch2",
+      "order": 2,
+      "title": "第二章 · 日志里的幽灵",
+      "summary": "日志里有两类脚印：授权演练与真实攻击。",
+      "missions": [
+        "m2-1",
+        "m2-2"
+      ]
+    },
+    {
+      "id": "ch3",
+      "order": 3,
+      "title": "第三章 · 脚本之刃",
+      "summary": "重复劳动交给脚本；先修好一个坏掉的扫描器。",
+      "missions": [
+        "m3-1"
+      ]
+    },
+    {
+      "id": "ch4",
+      "order": 4,
+      "title": "第四章 · 内存的暗面",
+      "summary": "读 C 代码、编译、跑起来，修一个越界写。",
+      "missions": [
+        "m4-1"
+      ]
+    },
+    {
+      "id": "ch5",
+      "order": 5,
+      "title": "第五章 · 算法工具箱",
+      "summary": "二分、循环不变量与复杂度：让工具找得到最后一个元素。",
+      "missions": [
+        "m5-1"
+      ]
+    },
+    {
+      "id": "ch6",
+      "order": 6,
+      "title": "第六章 · 白帽的底线",
+      "summary": "收紧配置、保护密钥，最后用证据链拆穿伪造报告。",
+      "missions": [
+        "m6-1",
+        "m6-2"
+      ]
+    }
+  ]
+}

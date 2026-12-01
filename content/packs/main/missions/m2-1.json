@@ -1,0 +1,100 @@
+{
+  "id": "m2-1",
+  "chapter": "ch2",
+  "order": 1,
+  "title": "谁在登录",
+  "codename": "LOG-01",
+  "npc": "K",
+  "brief": [
+    "K：告警越来越多。林岚说一半是演练。",
+    "K：去 logs/auth.log 看失败登录，找出反复出现的来源。",
+    "K：别只看一条，统计一下。"
+  ],
+  "objective": "在 auth.log 里找出失败登录最多的来源 IP。",
+  "knowledge": [
+    "k-linux-grep",
+    "k-linux-pipe",
+    "k-log-noise"
+  ],
+  "setup": {
+    "host": "camp-gw-01",
+    "user": "cadet",
+    "cwd": "/home/cadet",
+    "vm": "ZERODAY-target",
+    "snapshot": "base-v3",
+    "fs": []
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "title": "查看日志目录",
+      "check": {
+        "type": "output_match",
+        "regex": "auth\\.log"
+      },
+      "hint": [
+        "logs 目录里有日志。",
+        "ls 看目录内容。",
+        "输入：ls logs"
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "筛出失败登录",
+      "check": {
+        "type": "output_match",
+        "regex": "Failed password"
+      },
+      "hint": [
+        "先只看失败登录行。",
+        "grep 按关键词过滤。",
+        "输入：grep \"Failed password\" logs/auth.log"
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "统计来源频率",
+      "check": {
+        "type": "output_match",
+        "regex": "203\\.0\\.113\\.47"
+      },
+      "hint": [
+        "要统计每个 IP 出现多少次。",
+        "管道 + sort + uniq -c。",
+        "输入：grep \"Failed password\" logs/auth.log | sort | uniq -c"
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "阅读分析结论",
+      "check": {
+        "type": "file_read",
+        "path": "/home/cadet/logs/incident.txt"
+      },
+      "hint": [
+        "logs 里有一份分析结论。",
+        "cat 读它。",
+        "输入：cat logs/incident.txt"
+      ]
+    },
+    {
+      "id": "s5",
+      "title": "回答：攻击来源 IP",
+      "check": {
+        "type": "answer",
+        "value": "203.0.113.47"
+      },
+      "hint": [
+        "统计结果里次数最多的那个 IP。",
+        "格式是点分十进制。",
+        "输入：answer 203.0.113.47"
+      ]
+    }
+  ],
+  "flag": "FLAG{l0g_wh1sp3r3r}",
+  "reward": {
+    "xp": 200,
+    "unlock": "m2-2"
+  },
+  "debrief": "日志分析先筛后统计：grep 缩小范围，sort 让相同行相邻，uniq -c 才能正确计数。别忘了区分演练噪声。"
+}

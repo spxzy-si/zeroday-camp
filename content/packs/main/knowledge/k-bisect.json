@@ -1,0 +1,40 @@
+{
+  "id": "k-bisect",
+  "title": "二分查找与边界条件",
+  "module": "algo",
+  "difficulty": 2,
+  "prereq": [],
+  "tags": [
+    "algorithm",
+    "binary-search",
+    "boundary"
+  ],
+  "summary": "二分查找每次砍一半；循环条件决定最后一个元素会不会被检查到。",
+  "body": "二分查找在有序数组里反复比较中点，把搜索范围缩小一半，复杂度 O(log n)。核心不只是“砍一半”，而是边界：low/high 的更新方式和 while 条件必须配套。\n\n如果写 while low < high，当 low 和 high 收敛到同一个下标时循环就退出了，最后一个候选元素不会被检查——目标恰好在末尾时就会返回 -1。改成 while low <= high，才能覆盖单元素区间。\n\n最容易错的地方：只测中间值，不测第一个和最后一个元素。",
+  "citations": [
+    {
+      "kind": "book",
+      "title": "算法图解",
+      "author": "Aditya Bhargava",
+      "locator": "第 1 章 二分查找",
+      "license": "user-owned",
+      "verified": false
+    }
+  ],
+  "misconceptions": [
+    "二分查找只要数组有序就绝不会错",
+    "循环条件只是写法差异，不影响结果"
+  ],
+  "checkpoint": [
+    {
+      "q": "while low < high 的二分查找，最容易漏掉哪种情况？",
+      "options": [
+        "中间元素",
+        "最后一个候选元素",
+        "第一个元素"
+      ],
+      "answer": 1,
+      "explain": "low==high 时循环退出，最后一个候选没被检查。"
+    }
+  ]
+}

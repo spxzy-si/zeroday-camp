@@ -1,0 +1,86 @@
+{
+  "id": "m2-2",
+  "chapter": "ch2",
+  "order": 2,
+  "title": "噪声与信号",
+  "codename": "LOG-02",
+  "npc": "K",
+  "brief": [
+    "K：还有一类流量来自授权演练。",
+    "K：logs/README.txt 里有演练通知，先看它。",
+    "K：找出演练来源，证明你能分清噪声和信号。"
+  ],
+  "objective": "区分演练流量与真实攻击，找出演练来源 IP。",
+  "knowledge": [
+    "k-log-noise",
+    "k-linux-pipe"
+  ],
+  "setup": {
+    "host": "camp-gw-01",
+    "user": "cadet",
+    "cwd": "/home/cadet",
+    "vm": "ZERODAY-target",
+    "snapshot": "base-v3",
+    "fs": []
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "title": "阅读演练通知",
+      "check": {
+        "type": "file_read",
+        "path": "/home/cadet/logs/README.txt"
+      },
+      "hint": [
+        "logs 里有一份 README。",
+        "cat 读它，注意演练网段。",
+        "输入：cat logs/README.txt"
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "过滤演练来源",
+      "check": {
+        "type": "output_match",
+        "regex": "198\\.51\\.100\\.23"
+      },
+      "hint": [
+        "用演练网段里的 IP 去日志里找。",
+        "grep 直接过滤。",
+        "输入：grep \"198.51.100.23\" logs/auth.log"
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "回答：演练来源 IP",
+      "check": {
+        "type": "answer",
+        "value": "198.51.100.23"
+      },
+      "hint": [
+        "README 写了演练来源网段。",
+        "日志里出现的那个具体 IP。",
+        "输入：answer 198.51.100.23"
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "阅读演练结论",
+      "check": {
+        "type": "file_read",
+        "path": "/home/cadet/logs/exercise.txt"
+      },
+      "hint": [
+        "logs 里还有一份演练结论。",
+        "cat 读它。",
+        "输入：cat logs/exercise.txt"
+      ]
+    }
+  ],
+  "flag": "FLAG{n0is3_vs_s1gn4l}",
+  "reward": {
+    "xp": 200,
+    "unlock": "m3-1"
+  },
+  "debrief": "演练流量和真实攻击会同时出现在日志里。来源网段、演练通知、时间窗，三件事互相印证，才能下结论。"
+}

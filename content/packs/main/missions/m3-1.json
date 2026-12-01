@@ -1,0 +1,114 @@
+{
+  "id": "m3-1",
+  "chapter": "ch3",
+  "order": 1,
+  "title": "坏掉的扫描器",
+  "codename": "SCRIPT-01",
+  "npc": "K",
+  "brief": [
+    "K：告警太多，林岚给了个旧脚本。",
+    "K：先跑一下，看看为什么没输出。",
+    "K：找到最小的问题，改一处，再验证。"
+  ],
+  "objective": "找到并修复 logscan.py 的匹配 bug，让它输出失败登录统计。",
+  "knowledge": [
+    "k-python-file",
+    "k-python-regex",
+    "k-python-debug"
+  ],
+  "setup": {
+    "host": "camp-gw-01",
+    "user": "cadet",
+    "cwd": "/home/cadet",
+    "vm": "ZERODAY-target",
+    "snapshot": "base-v3",
+    "fs": []
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "title": "阅读扫描器",
+      "check": {
+        "type": "file_read",
+        "path": "/home/cadet/tools/logscan.py"
+      },
+      "hint": [
+        "先读代码，别急着改。",
+        "cat 读它，注意匹配那一行。",
+        "输入：cat tools/logscan.py"
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "运行看现象",
+      "check": {
+        "type": "output_match",
+        "regex": "没有匹配到"
+      },
+      "hint": [
+        "跑一下，看看输出什么。",
+        "python3 执行脚本。",
+        "输入：python3 tools/logscan.py"
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "定位可疑行",
+      "check": {
+        "type": "output_match",
+        "regex": "re\\.match"
+      },
+      "hint": [
+        "用 grep 找匹配函数。",
+        "grep -n 显示行号。",
+        "输入：grep -n \"re.match\" tools/logscan.py"
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "回答：问题函数",
+      "check": {
+        "type": "answer",
+        "value": "re.match"
+      },
+      "hint": [
+        "日志行不是以 Failed 开头。",
+        "match 只看开头，search 扫描整行。",
+        "输入：answer re.match"
+      ]
+    },
+    {
+      "id": "s5",
+      "title": "最小修复",
+      "check": {
+        "type": "file_content",
+        "path": "/home/cadet/tools/logscan.py",
+        "regex": "re\\.search"
+      },
+      "hint": [
+        "只改匹配函数，不要重写。",
+        "sed -i 可以做替换。",
+        "输入：sed -i 's/re.match(PATTERN, line)/re.search(PATTERN, line)/' tools/logscan.py"
+      ]
+    },
+    {
+      "id": "s6",
+      "title": "重新验证",
+      "check": {
+        "type": "output_match",
+        "regex": "203\\.0\\.113\\.47"
+      },
+      "hint": [
+        "再跑一次脚本。",
+        "应该能看到 IP 和次数。",
+        "输入：python3 tools/logscan.py"
+      ]
+    }
+  ],
+  "flag": "FLAG{scr1pt_k1ll5_bug}",
+  "reward": {
+    "xp": 220,
+    "unlock": null
+  },
+  "debrief": "日志行以时间戳开头，模式却从 Failed 开始，所以 re.match 永远匹配不到；改成 re.search 就对了。调试先复现，再最小修改。"
+}

@@ -1,0 +1,42 @@
+{
+  "id": "k-python-debug",
+  "title": "调试：先复现，再最小修改",
+  "module": "python",
+  "difficulty": 2,
+  "prereq": [
+    "k-python-file"
+  ],
+  "tags": [
+    "python",
+    "debug"
+  ],
+  "summary": "先稳定复现问题，再定位最小改动点；一次只改一处，改完立刻验证。",
+  "body": "调试的顺序：先复现（每次运行都得到同样的错误/空输出），再缩小范围（加 print、看中间变量），最后做最小修改并立刻重跑验证。\n\n不要一次改五处——改完不知道是哪一处起的作用。日志脚本常见问题是“没有输出”：先确认文件路径、再确认逐行读到了内容、最后确认匹配是否成功。\n\n最容易错的地方：凭感觉重写整段代码，而不是先证明哪一行有问题。",
+  "citations": [
+    {
+      "kind": "book",
+      "title": "Think Python",
+      "author": "Allen B. Downey",
+      "locator": "第 20 章 调试",
+      "url": "https://greenteapress.com/wp/think-python-2e/",
+      "verified": false,
+      "license": "official-free-online"
+    }
+  ],
+  "misconceptions": [
+    "改得越多越快",
+    "没有输出就是文件不存在"
+  ],
+  "checkpoint": [
+    {
+      "q": "脚本没有输出，第一步应该？",
+      "options": [
+        "重写整个脚本",
+        "复现并确认文件路径/读取/匹配哪一步失败",
+        "换一台机器"
+      ],
+      "answer": 1,
+      "explain": "先复现和定位，再改。"
+    }
+  ]
+}

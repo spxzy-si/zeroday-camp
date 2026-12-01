@@ -1,0 +1,43 @@
+{
+  "id": "k-linux-grep",
+  "title": "grep 与日志初筛",
+  "module": "linux",
+  "difficulty": 2,
+  "prereq": [
+    "k-linux-fs"
+  ],
+  "tags": [
+    "linux",
+    "grep",
+    "log"
+  ],
+  "summary": "grep 按行过滤文本；日志排查先用关键词缩小范围，再统计。",
+  "body": "grep 会在文件或管道输入里按行匹配模式，常用参数：-i 忽略大小写、-n 显示行号。日志排查的顺序通常是：先 grep 关键词（Failed、error、某 IP），再用 sort/uniq 统计，最后回到原始行核对。\n\n例：grep \"Failed password\" /var/log/auth.log | sort | uniq -c。\n\n最容易错的地方：只看 grep 结果就下结论。片段不是证据，要回读原始行、确认时间与上下文。",
+  "citations": [
+    {
+      "kind": "book",
+      "title": "The Linux Command Line",
+      "author": "William E. Shotts Jr.",
+      "locator": "第 19 章 正则与文本处理",
+      "url": "https://linuxcommand.org/tlcl.php",
+      "verified": false,
+      "license": "official-free-online"
+    }
+  ],
+  "misconceptions": [
+    "把 grep 的片段当成完整证据",
+    "忘了 -i 导致漏掉大小写变体"
+  ],
+  "checkpoint": [
+    {
+      "q": "统计 auth.log 里失败登录的来源 IP，最直接的一步是？",
+      "options": [
+        "cat auth.log",
+        "grep \"Failed password\" auth.log",
+        "rm auth.log"
+      ],
+      "answer": 1,
+      "explain": "先用 grep 缩小到失败登录行，再考虑统计。"
+    }
+  ]
+}

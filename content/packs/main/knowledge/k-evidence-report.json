@@ -1,0 +1,42 @@
+{
+  "id": "k-evidence-report",
+  "title": "证据链与事件报告",
+  "module": "security",
+  "difficulty": 2,
+  "prereq": [
+    "k-evidence"
+  ],
+  "tags": [
+    "security",
+    "evidence",
+    "report"
+  ],
+  "summary": "报告里的每条结论都要能追到证据；引用对不上，结论就不成立。",
+  "body": "事件报告不是“我觉得”，而是“证据支持”。每条技术结论后面都应该能追到一个可核对的原页、日志行或文件哈希。\n\n核对引用时至少看三件事：书名/编号对不对、页码在不在、原文引文是否真的在该页。任何一项对不上，这条引用就不能作为依据；如果是关键结论，整份报告都要打回。\n\n最容易错的地方：只看“报告写得很专业”，不核对引用。",
+  "citations": [
+    {
+      "kind": "book",
+      "title": "白帽子讲Web安全（第 2 版）",
+      "author": "吴翰清",
+      "locator": "第 16 章 安全运营",
+      "license": "user-owned",
+      "verified": false
+    }
+  ],
+  "misconceptions": [
+    "报告写得长就可信",
+    "页码对得上就代表原文对得上"
+  ],
+  "checkpoint": [
+    {
+      "q": "核对一条教材引用，最不该省的一步是？",
+      "options": [
+        "看作者名气",
+        "读回原页确认引文",
+        "看排版"
+      ],
+      "answer": 1,
+      "explain": "引用必须回到原页核对。"
+    }
+  ]
+}

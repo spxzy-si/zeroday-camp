@@ -1,0 +1,42 @@
+{
+  "id": "k-loop-invariant",
+  "title": "循环不变量：每轮结束时什么必须成立",
+  "module": "algo",
+  "difficulty": 2,
+  "prereq": [
+    "k-bisect"
+  ],
+  "tags": [
+    "algorithm",
+    "invariant",
+    "debug"
+  ],
+  "summary": "循环不变量是“每轮结束时一定为真”的断言；它帮你检查边界和终止。",
+  "body": "循环不变量是描述循环正确性的工具：在每一轮结束时，某个条件必须成立。二分查找里常见的不变量是“目标如果存在，一定在 [low, high] 区间内”。\n\n检查三件事：初始化时成立吗？每轮更新后还成立吗？循环结束时能推出结论吗？如果 while low < high 让区间在 low==high 时提前结束，最后这个单元素区间就没被验证，不变量在终止时给不出结论。\n\n最容易错的地方：只盯循环体，不检查循环结束时的状态。",
+  "citations": [
+    {
+      "kind": "book",
+      "title": "算法（第 4 版）",
+      "author": "Robert Sedgewick",
+      "locator": "第 1 章 算法分析",
+      "license": "user-owned",
+      "verified": false
+    }
+  ],
+  "misconceptions": [
+    "循环不变量是形式化课程才用的东西",
+    "只要循环能结束就说明逻辑对"
+  ],
+  "checkpoint": [
+    {
+      "q": "二分查找的不变量通常描述什么？",
+      "options": [
+        "数组一定有序",
+        "目标如果存在，一定在当前区间内",
+        "mid 一定等于目标"
+      ],
+      "answer": 1,
+      "explain": "不变量维护“目标在区间内”这一事实。"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "id": "k-c-debug",
+  "title": "编译警告与最小修复",
+  "module": "c",
+  "difficulty": 2,
+  "prereq": [
+    "k-c-pointer"
+  ],
+  "tags": [
+    "c",
+    "debug",
+    "gcc"
+  ],
+  "summary": "先开 -Wall 看警告，再跑程序对比输出；一次只改一处，改完重新编译验证。",
+  "body": "GCC 的 -Wall 会打开一组常用警告，包括数组越界、未初始化变量、隐式声明等。很多内存问题在编译阶段就有提示，不要忽略警告。\n\n调试顺序：编译（看警告）→ 运行（看输出）→ 对照预期定位差异 → 做最小修改 → 重新编译运行。不要一次改很多处，否则无法判断哪一处生效。\n\n最容易错的地方：把警告当噪音，直接 -w 关掉。",
+  "citations": [
+    {
+      "kind": "book",
+      "title": "C Primer Plus（第 6 版）",
+      "author": "Stephen Prata",
+      "locator": "第 2 章 C 语言概述",
+      "license": "user-owned",
+      "verified": false
+    }
+  ],
+  "misconceptions": [
+    "警告可以忽略",
+    "改得越多越稳"
+  ],
+  "checkpoint": [
+    {
+      "q": "编译 C 程序时，优先加哪个选项看警告？",
+      "options": [
+        "-O3",
+        "-Wall",
+        "-g"
+      ],
+      "answer": 1,
+      "explain": "-Wall 打开常用警告。"
+    }
+  ]
+}

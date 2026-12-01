@@ -1,0 +1,42 @@
+{
+  "id": "k-python-regex",
+  "title": "re.match 与 re.search",
+  "module": "python",
+  "difficulty": 2,
+  "prereq": [
+    "k-python-file"
+  ],
+  "tags": [
+    "python",
+    "regex"
+  ],
+  "summary": "match 只从字符串开头匹配；search 会扫描整行。日志行不是以关键词开头时用 search。",
+  "body": "re.match(pattern, text) 只尝试从 text 的开头匹配；re.search(pattern, text) 会扫描整个字符串。日志行通常以时间戳开头（Nov 2 03:01:12 ...），模式却是“Failed password ...”，所以必须用 search。\n\n另一个常见坑：正则里的点号 . 表示任意字符，匹配真正的点要写 \\.；在 Python 里用原始字符串 r\"...\" 避免反斜杠被转义。\n\n最容易错的地方：模式本身没错，但用了 match，结果永远是 None。",
+  "citations": [
+    {
+      "kind": "book",
+      "title": "Automate the Boring Stuff with Python",
+      "author": "Al Sweigart",
+      "locator": "第 7 章 正则表达式",
+      "url": "https://automatetheboringstuff.com/",
+      "verified": false,
+      "license": "official-free-online"
+    }
+  ],
+  "misconceptions": [
+    "match 和 search 等价",
+    "正则里的 . 就是字面点号"
+  ],
+  "checkpoint": [
+    {
+      "q": "日志行以时间戳开头，想匹配行中间的 Failed password，应该用？",
+      "options": [
+        "re.match",
+        "re.search",
+        "re.fullmatch"
+      ],
+      "answer": 1,
+      "explain": "search 会扫描整行；match 只看开头。"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "k-linux-perm",
+  "title": "rwx 权限与 chmod",
+  "module": "linux",
+  "difficulty": 2,
+  "prereq": [
+    "k-linux-fs"
+  ],
+  "tags": [
+    "linux",
+    "permission",
+    "chmod"
+  ],
+  "summary": "权限分所有者/组/其他三组；chmod 600 表示只有所有者能读写。",
+  "body": "每个文件有三组权限：所有者（user）、组（group）、其他（other），每组用 rwx 表示读、写、执行。八进制写法里 r=4、w=2、x=1，所以 600 = 所有者 rw-，组 ---，其他 ---。\n\n常用：chmod 600 文件（只有自己能读写）、chmod 700 目录（只有自己能进入）、chmod 644 普通文件。\n\n最容易错的地方：用 777 当万能修复——那等于把门拆了。权限要按“谁需要什么”来给。",
+  "citations": [
+    {
+      "kind": "book",
+      "title": "The Linux Command Line",
+      "author": "William E. Shotts Jr.",
+      "locator": "第 5 章 权限",
+      "url": "https://linuxcommand.org/tlcl.php",
+      "verified": false,
+      "license": "official-free-online"
+    }
+  ],
+  "misconceptions": [
+    "777 是万能修复",
+    "权限只影响“能不能看”，不影响“能不能改”"
+  ],
+  "checkpoint": [
+    {
+      "q": "chmod 640 表示？",
+      "options": [
+        "所有者 rw-，组 r--，其他 ---",
+        "所有者 rwx，组 r-x，其他 ---",
+        "所有人只读"
+      ],
+      "answer": 0,
+      "explain": "6=rw-，4=r--，0=---。"
+    }
+  ]
+}

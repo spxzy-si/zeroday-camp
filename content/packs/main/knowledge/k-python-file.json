@@ -1,0 +1,41 @@
+{
+  "id": "k-python-file",
+  "title": "Python 读文件与 with",
+  "module": "python",
+  "difficulty": 1,
+  "prereq": [],
+  "tags": [
+    "python",
+    "file",
+    "encoding"
+  ],
+  "summary": "用 open(..., encoding='utf-8') 读文本；with 负责自动关闭文件。",
+  "body": "Python 读文本文件的基本写法：with open(path, encoding='utf-8') as f: 然后 for line in f 逐行读。with 会在代码块结束时自动关闭文件，避免忘记 close。\n\n处理中文日志时一定写 encoding='utf-8'，否则在 Windows 或不同 locale 下可能乱码。读大文件不要 f.read() 一次全读进来，逐行处理更省内存。\n\n最容易错的地方：忘了 encoding，或者把文件路径写死成相对路径后在别的目录运行。",
+  "citations": [
+    {
+      "kind": "book",
+      "title": "Automate the Boring Stuff with Python",
+      "author": "Al Sweigart",
+      "locator": "第 9 章 读写文件",
+      "url": "https://automatetheboringstuff.com/",
+      "verified": false,
+      "license": "official-free-online"
+    }
+  ],
+  "misconceptions": [
+    "open 不加 encoding 也永远没问题",
+    "with 只是语法糖，关不关文件无所谓"
+  ],
+  "checkpoint": [
+    {
+      "q": "逐行读 UTF-8 文本，推荐写法是？",
+      "options": [
+        "open(path).read()",
+        "with open(path, encoding='utf-8') as f: for line in f",
+        "open(path, 'rb').read()"
+      ],
+      "answer": 1,
+      "explain": "with + encoding 是读文本的稳妥写法。"
+    }
+  ]
+}
