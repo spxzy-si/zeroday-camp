@@ -30,7 +30,7 @@ python -X utf8 server/app.py
 
 Open http://127.0.0.1:8766 and wait until the status shows **SSH connected**.
 
-If you need to rebuild the VM, see the Chinese docs under [docs/](docs/).
+See the [English playtest guide](docs/PLAYTEST.en.md) for a one-page version. If you need to rebuild the VM, see the Chinese docs under [docs/](docs/).
 
 ## Controls
 
@@ -46,6 +46,7 @@ If you need to rebuild the VM, see the Chinese docs under [docs/](docs/).
 - Public playtest repo: https://github.com/spxzy-si/zeroday-camp
 - Issues: https://github.com/spxzy-si/zeroday-camp/issues
 - Maintenance flow: [docs/维护流程.md](docs/维护流程.md) — issue → triage → decision proposal → owner approval → batch changes → release
+- Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Known limits
 

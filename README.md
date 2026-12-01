@@ -18,6 +18,8 @@
 ## 试玩版快速开始
 
 - 一页说明：[docs/试玩说明.pdf](docs/试玩说明.pdf)（给试玩者，可打印/转发）
+- 英文一页说明：[docs/PLAYTEST.en.pdf](docs/PLAYTEST.en.pdf)
+- 贡献指南：[CONTRIBUTING.md](CONTRIBUTING.md)
 - 全流程录像：[docs/assets/full-playthrough.mp4](docs/assets/full-playthrough.mp4)（116 秒，1280×720）
 - 启动：双击 [start.bat](start.bat)，或 `python -X utf8 server/app.py`
 - 浏览器：http://127.0.0.1:8766

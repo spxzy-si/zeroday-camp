@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ZeroDay Camp · Playtest Guide</title>
+<style>
+  @page { size: A4; margin: 11mm 12mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 9.2pt; line-height: 1.42; color: #1d2b2e; }
+  h1 { font-size: 19pt; margin: 0 0 2mm; color: #0b3d2e; letter-spacing: .3px; }
+  .sub { color: #5b6f73; font-size: 8.8pt; margin-bottom: 3mm; }
+  h2 { font-size: 10.6pt; margin: 3.2mm 0 1.2mm; padding-left: 2.5mm; border-left: 3px solid #2f9e6a; color: #0b3d2e; }
+  p { margin: 1.2mm 0; }
+  ul { margin: 1mm 0 1mm 5mm; padding: 0; }
+  li { margin: 0.6mm 0; }
+  code { font-family: Consolas, "Courier New", monospace; background: #eef5f1; color: #146b47; padding: 0 1mm; border-radius: 2px; font-size: 9pt; }
+  pre { font-family: Consolas, "Courier New", monospace; background: #0d1b1a; color: #b9f6d0; padding: 2mm 3mm; border-radius: 3px; font-size: 8.8pt; line-height: 1.38; margin: 1.2mm 0; white-space: pre-wrap; }
+  .two { display: flex; gap: 6mm; }
+  .two > div { flex: 1; }
+  .foot { margin-top: 5mm; padding-top: 2.5mm; border-top: 1px solid #d8e6df; color: #6b7f83; font-size: 8.8pt; display: flex; justify-content: space-between; }
+  @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+</style>
+</head>
+<body>
+  <h1>ZeroDay Camp · Playtest Guide</h1>
+  <div class="sub">v0.1-playtest | 2026-12-01 | A story-driven white-hat hacking training game with a real Linux terminal</div>
+
+  <h2>What this is</h2>
+  <p>You play a rookie trainee and complete <b>9 missions</b> on a local Debian VM. Every task runs in a real SSH terminal; objectives tick automatically. Find the flag and type <code>submit</code> to finish. Complete everything to see the graduation screen.</p>
+
+  <h2>Before you start</h2>
+  <ul>
+    <li>VM prepared by the publisher: VirtualBox <code>ZERODAY-target</code>, SSH <code>127.0.0.1:2222</code>.</li>
+    <li>You need Python 3 and a browser.</li>
+    <li>The repository does not include the VM image; rebuilding is documented in the Chinese docs.</li>
+  </ul>
+
+  <h2>Launch</h2>
+  <p>Double-click <code>start.bat</code>, or run:</p>
+  <pre>python -X utf8 server/app.py</pre>
+  <p>Open <code>http://127.0.0.1:8766</code> and wait until the status shows <b>SSH connected</b>.</p>
+
+  <h2>How to play</h2>
+  <ul>
+    <li>Pick a mission on the left; the middle is a real SSH terminal; the right shows the brief and knowledge cards.</li>
+    <li>A flag looks like <code>FLAG{...}</code>. Submit it with <code>submit FLAG{...}</code>.</li>
+    <li>Stuck? Click <b>Hint</b> for three levels: direction → concept → near-answer.</li>
+    <li>Shortcuts: Tab completion, Up/Down history, Ctrl+V / right-click / middle-click paste, Ctrl+Shift+C copy.</li>
+    <li>Broken state? Click <b>Reset VM</b> and wait about 30 seconds.</li>
+  </ul>
+
+  <h2>First 5 minutes</h2>
+  <p>Type:</p>
+  <pre>ls
+cat README.first
+whoami</pre>
+  <p>The flag is inside <code>README.first</code>; find it yourself, then submit. Completing the prologue unlocks Chapter 1, “Ghost Account”.</p>
+
+  <div class="two">
+    <div>
+      <h2>Limits</h2>
+      <ul>
+        <li>9 missions / 20 knowledge cards / 7 chapters; main line complete, content density still a skeleton.</li>
+        <li>AI mentor, knowledge-base integration, and side-story DLC are not connected yet.</li>
+        <li>Judging covers output, file permissions/content, answers, and flags; unusual inputs may slip through.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Feedback</h2>
+      <ul>
+        <li>Open an issue: https://github.com/spxzy-si/zeroday-camp/issues</li>
+        <li>Templates: Bug report / Feature request / Stuck.</li>
+        <li>Flow: issue → triage → decision proposal → owner approval → batch changes → release.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li>“Connection lost”: refresh; if it persists, click <b>Reset VM</b>.</li>
+    <li>Terminal silent after reset: wait ~30 seconds; confirm <b>SSH connected</b>.</li>
+    <li>Right-click paste does nothing: use Ctrl+V or the <b>Paste</b> button.</li>
+    <li>Do not use an external SSH client for missions; judging happens in the game page.</li>
+  </ul>
+
+  <div class="foot"><span>ZeroDay Camp</span><span>Internal playtest · do not redistribute</span></div>
+</body>
+</html>
