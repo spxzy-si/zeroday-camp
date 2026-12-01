@@ -7,12 +7,12 @@
   var $ = function (s) { return document.querySelector(s); };
   var SAVE_KEY = "zeroday.web.v1";
   var RANKS = [
-    { xp: 0, name: "见习学员", lv: "L1" },
-    { xp: 300, name: "白帽学徒", lv: "L2" },
-    { xp: 800, name: "初级分析员", lv: "L3" },
-    { xp: 1500, name: "安全分析员", lv: "L4" },
-    { xp: 2600, name: "白帽工程师", lv: "L5" },
-    { xp: 4000, name: "守护者", lv: "L6" }
+    { xp: 0, name: "见习学员", en: "Trainee", lv: "L1" },
+    { xp: 300, name: "白帽学徒", en: "White-hat Apprentice", lv: "L2" },
+    { xp: 800, name: "初级分析员", en: "Junior Analyst", lv: "L3" },
+    { xp: 1500, name: "安全分析员", en: "Security Analyst", lv: "L4" },
+    { xp: 2600, name: "白帽工程师", en: "White-hat Engineer", lv: "L5" },
+    { xp: 4000, name: "守护者", en: "Guardian", lv: "L6" }
   ];
 
   var state = {
@@ -32,7 +32,9 @@
     lineBuf: "",
     fileCache: {},
     reconnectAttempts: 0,
-    historyIndex: 0
+    historyIndex: 0,
+    demo: false,
+    lang: (localStorage.getItem("zeroday.lang") || "zh")
   };
 
   function esc(s) {
@@ -81,6 +83,94 @@
     } catch (e) {}
   }
 
+
+  var I18N = {
+    zh: {
+      missions: "任务", objectives: "当前目标", brief: "任务简报", knowledge: "知识卡",
+      hint: "提示", briefBtn: "简报", reset: "重置靶机", help: "帮助",
+      done: "已完成", active: "进行中", available: "可进入", locked: "锁定",
+      objective: "目标", cards: "张", misconception: "易错",
+      allDone: "所有目标都完成了，提交 flag 试试",
+      lockedToast: "任务未解锁：先完成当前任务",
+      demoOnly: "演示模式只包含序章；连接真实靶机后继续",
+      hintFallback: "先看清目标，再动手。",
+      bannerTarget: "目标：", bannerHint: "（左侧看目标，卡住了点提示）",
+      rank: "段位", card: "张", missionComplete: "任务完成：", complete: "任务完成", debrief: "复盘", unlocked: "已解锁", retrain: "（复训）", submitFlag: "提交 flag", gradTitle: "结业评估", gradDone: "训练营结业", gradMissions: "任务完成", gradXp: "总经验", gradRank: "段位", gradNext: "下一步：DLC（红队靶场 / AI 安全 / 逆向入门）或继续复习错题。", gradClose: "关闭", sshFail: "靶机未启动，可点「演示模式」体验序章。",
+      brandTitle: "零日训练营", brandSub: "ZERODAY CAMP · 白帽训练环境",
+      loading: "载入中…", close: "关闭", vmBadge: "真实靶机 · VirtualBox",
+      statusVm: "靶机 camp-gw-01", statusUser: "用户 cadet", statusCwd: "目录 ~",
+      statusMode: "模式 真实 VM · 隔离 · 快照重置"
+    },
+    en: {
+      missions: "Missions", objectives: "Objective", brief: "Briefing", knowledge: "Knowledge",
+      hint: "Hint", briefBtn: "Brief", reset: "Reset VM", help: "Help",
+      done: "done", active: "active", available: "available", locked: "locked",
+      objective: "Objective", cards: "cards", misconception: "Common mistake",
+      allDone: "All objectives are complete — submit the flag",
+      lockedToast: "Mission locked: finish the current mission first",
+      demoOnly: "Demo mode only covers the prologue; connect a real VM to continue",
+      hintFallback: "Read the objective first, then act.",
+      bannerTarget: "Objective: ", bannerHint: " (check the objectives on the left; use Hint if stuck)",
+      rank: "Rank", card: "card", missionComplete: "Mission complete: ", complete: "Mission complete", debrief: "Debrief", unlocked: "Unlocked", retrain: "(replay)", submitFlag: "Submit flag", gradTitle: "Graduation", gradDone: "Training complete", gradMissions: "Missions", gradXp: "Total XP", gradRank: "Rank", gradNext: "Next: DLC (red-team lab / AI security / reverse engineering) or review your mistakes.", gradClose: "Close", sshFail: "VM is offline. Click Demo mode to try the prologue.",
+      brandTitle: "ZeroDay Camp", brandSub: "ZERODAY CAMP · White-hat training",
+      loading: "Loading…", close: "Close", vmBadge: "Real VM · VirtualBox",
+      statusVm: "VM camp-gw-01", statusUser: "User cadet", statusCwd: "CWD ~",
+      statusMode: "Mode real VM · isolated · snapshot reset"
+    }
+  };
+  function t(key) { return (I18N[state.lang] && I18N[state.lang][key]) || I18N.zh[key] || key; }
+  function locale() { return (state.content && state.content.locales && state.content.locales[state.lang]) || null; }
+  function localizeMission(base) {
+    var loc = locale();
+    if (state.lang === "zh" || !loc || !loc.missions || !loc.missions[base.id]) return base;
+    var lm = loc.missions[base.id];
+    var out = Object.assign({}, base);
+    out.title = lm.title || base.title;
+    out.brief = lm.brief || base.brief;
+    out.objective = lm.objective || base.objective;
+    out.debrief = lm.debrief || base.debrief;
+    out.steps = (base.steps || []).map(function (s) {
+      var ls = lm.steps && lm.steps[s.id];
+      return ls ? Object.assign({}, s, { title: ls.title || s.title, hint: ls.hint || s.hint }) : s;
+    });
+    return out;
+  }
+  function localizeCard(base) {
+    var loc = locale();
+    if (state.lang === "zh" || !loc || !loc.knowledge || !loc.knowledge[base.id]) return base;
+    var lc = loc.knowledge[base.id];
+    var out = Object.assign({}, base);
+    out.title = lc.title || base.title;
+    out.summary = lc.summary || base.summary;
+    out.body = lc.body || base.body;
+    out.misconceptions = lc.misconceptions || base.misconceptions;
+    out.checkpoint = lc.checkpoint || base.checkpoint;
+    out.citations = (base.citations || []).map(function (c, i) {
+      var l = (lc.citations || [])[i];
+      return l ? Object.assign({}, c, { title: l.title || c.title, locator: l.locator || c.locator }) : c;
+    });
+    return out;
+  }
+  function chapterTitle(ch) {
+    var loc = locale();
+    return loc && loc.manifest && loc.manifest.chapters && loc.manifest.chapters[ch.id] && loc.manifest.chapters[ch.id].title || ch.title;
+  }
+  function applyLang() {
+    document.documentElement.lang = state.lang === "en" ? "en" : "zh-CN";
+    document.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = t(el.getAttribute("data-i18n")); });
+    var lb = document.getElementById("btn-lang");
+    if (lb) lb.textContent = state.lang === "en" ? "中文" : "EN";
+    var hn = document.getElementById("hint-n");
+    var hb = document.getElementById("btn-hint");
+    if (hb && hn) hb.innerHTML = t("hint") + ' <span id="hint-n">' + hn.textContent + "</span>";
+    if (state.content) renderAll();
+  }
+  function toggleLang() {
+    state.lang = state.lang === "en" ? "zh" : "en";
+    localStorage.setItem("zeroday.lang", state.lang);
+    applyLang();
+  }
+
   function order() {
     var out = [];
     (state.content.manifest.chapters || []).forEach(function (ch) {
@@ -88,7 +178,7 @@
     });
     return out;
   }
-  function mission(id) { return state.content.missions[id]; }
+  function mission(id) { var m = state.content.missions[id]; return m ? localizeMission(m) : null; }
   function nextOf(id) {
     var o = order(), i = o.indexOf(id);
     return (i >= 0 && i + 1 < o.length) ? o[i + 1] : null;
@@ -154,6 +244,7 @@
   }
 
   function connectTerminal() {
+    if (state.demo) return;
     if (state.ws) {
       try { state.ws.onclose = null; state.ws.onerror = null; state.ws.close(); } catch (e) {}
     }
@@ -169,13 +260,16 @@
         try { ctrl = JSON.parse(data); } catch (e) {}
         if (ctrl && ctrl.type === "ready") {
           state.connected = true;
-          setTermStatus("on", "SSH 已连接");
+          setTermStatus("on", state.lang === "en" ? "SSH connected" : "SSH 已连接");
+          var badge = document.querySelector(".term-badge");
+          if (badge) badge.textContent = state.lang === "en" ? "Real VM · VirtualBox" : "真实靶机 · VirtualBox";
           try { ws.send("stty -echo 2>/dev/null\n"); } catch (e) {}
           return;
         }
         if (ctrl && ctrl.type === "error") {
-          setTermStatus("off", "SSH 连接失败");
-          state.term.writeln("\r\n[错误] " + (ctrl.message || "SSH 连接失败"));
+          if (state.demo) return;
+          setTermStatus("off", state.lang === "en" ? "VM offline" : "靶机未启动");
+          state.term.writeln("\r\n" + t("sshFail"));
           return;
         }
       }
@@ -185,7 +279,7 @@
       state.term.write(text);
       } catch (e) { state.wsMsgErr = String(e); }
     };
-    ws.onclose = function (e) { state.connected = false; state.wsClose = { code: e.code, reason: e.reason, wasClean: e.wasClean }; setTermStatus("off", "连接已断开 " + e.code); if (state.reconnectAttempts < 8) { state.reconnectAttempts++; setTimeout(connectTerminal, 2000); } };
+    ws.onclose = function (e) { state.connected = false; state.wsClose = { code: e.code, reason: e.reason, wasClean: e.wasClean }; setTermStatus("off", state.lang === "en" ? "VM offline · demo available" : "靶机未启动 · 可演示"); if (state.reconnectAttempts < 8) { state.reconnectAttempts++; setTimeout(connectTerminal, 2000); } };
     ws.onerror = function (e) { state.wsError = String(e && e.message || e); setTermStatus("off", "连接错误"); };
   }
 
@@ -199,9 +293,10 @@
     var m = cmd.match(/^(\w+)\s*([\s\S]*)$/);
     var name = (m ? m[1] : cmd).toLowerCase();
     var arg = m ? m[2].trim() : "";
-    if (name === "answer") state.term.writeln("[系统] 已记录回答：" + arg);
-    else if (name === "submit") state.term.writeln("[系统] 已提交：" + arg);
-    else if (name === "hint") { showHint(); state.term.writeln("[系统] 提示已显示在左侧面板。"); }
+    var en = state.lang === "en";
+    if (name === "answer") state.term.writeln((en ? "[system] Answer recorded: " : "[系统] 已记录回答：") + arg);
+    else if (name === "submit") state.term.writeln((en ? "[system] Submitted: " : "[系统] 已提交：") + arg);
+    else if (name === "hint") { showHint(); state.term.writeln(en ? "[system] Hint shown on the left." : "[系统] 提示已显示在左侧面板。"); }
   }
   var KNOWN_COMMANDS = ["ls", "cd", "pwd", "cat", "head", "tail", "grep", "find", "chmod", "stat",
     "python3", "gcc", "sed", "nano", "whoami", "id", "env", "history", "ps", "man", "help", "clear",
@@ -294,6 +389,78 @@
       toast("浏览器未授权剪贴板，请用 Ctrl+V 或右上角「粘贴」", false);
     });
   }
+
+  function demoPrompt() {
+    state.term.write("\r\ncadet@camp-gw-01:~$ ");
+  }
+  function demoOut(text) {
+    state.output += text + "\n";
+    if (state.output.length > 60000) state.output = state.output.slice(-48000);
+    state.term.write(text.replace(/\n/g, "\r\n"));
+  }
+  function startDemo() {
+    state.demo = true;
+    state.reconnectAttempts = 8;
+    if (state.ws) {
+      try {
+        state.ws.onopen = null;
+        state.ws.onmessage = null;
+        state.ws.onerror = null;
+        state.ws.onclose = null;
+        state.ws.close();
+      } catch (e) {}
+      state.ws = null;
+    }
+    state.connected = true;
+    state.output = "";
+    state.history = [];
+    state.lineBuf = "";
+    $("#btn-demo").style.display = "none";
+    setTermStatus("on", state.lang === "en" ? "Demo mode · simulated" : "演示模式 · 非真实终端");
+    var badge = document.querySelector(".term-badge");
+    if (badge) badge.textContent = state.lang === "en" ? "Demo · simulated" : "演示 · 模拟终端";
+    state.term.reset();
+    if (state.lang === "en") {
+      state.term.writeln("ZeroDay Camp · Demo mode");
+      state.term.writeln("This is a simulated terminal in your browser; it does not connect to a real VM.");
+      state.term.writeln("Try the prologue: ls / cat README.first / whoami / submit flag");
+    } else {
+      state.term.writeln("ZeroDay Camp · 演示模式");
+      state.term.writeln("这是浏览器内的模拟终端，不会连接真实靶机。");
+      state.term.writeln("可体验序章：ls / cat README.first / whoami / submit flag");
+    }
+    if (state.current !== "m0-1") { state.current = "m0-1"; renderAll(); }
+    demoPrompt();
+  }
+  function demoCommand(cmd) {
+    var c = cmd.trim();
+    if (!c) { demoPrompt(); return; }
+    if (c === "ls") {
+      demoOut("README.first  notes.txt  logs  tools  web  reports");
+    } else if (c === "ls -la") {
+      demoOut("total 32\ndrwxr-xr-x 6 cadet cadet 4096 .\ndrwxr-xr-x 3 root  root  4096 ..\ndrwx------ 2 cadet cadet 4096 .backup\n-rw-r--r-- 1 cadet cadet  341 README.first\n-rw-r--r-- 1 cadet cadet  212 notes.txt\ndrwxr-xr-x 2 cadet cadet 4096 logs\ndrwxr-xr-x 2 cadet cadet 4096 tools\ndrwxr-xr-x 2 cadet cadet 4096 web\ndrwxr-xr-x 2 cadet cadet 4096 reports");
+    } else if (c === "pwd") {
+      demoOut("/home/cadet");
+    } else if (c === "whoami") {
+      demoOut("cadet");
+    } else if (c === "cat README.first") {
+      if (state.lang === "en") {
+        demoOut("ZeroDay Camp · training gateway camp-gw-01\n================================\nAll activity stays inside the authorized training environment.\n\nNotes:\n1. Everything on this machine can be reset.\n2. If unsure, try man or help first.\n3. Submit the flag when done: FLAG{w3lc0me_c4det_0}\n\n-- K");
+      } else {
+        demoOut("零日训练营 · 训练网关 camp-gw-01\n================================\n所有操作均在授权训练环境内。\n\n训练须知：\n1. 你在这台机器上做的一切都可以被重置。\n2. 遇到不确定的命令，先 man 或 help。\n3. 完成任务后提交 flag：FLAG{w3lc0me_c4det_0}\n\n—— K");
+      }
+    } else if (c === "cat notes.txt") {
+      demoOut(state.lang === "en" ? "11/01 22:07  Routine gateway check; nothing unusual.\n11/02 03:10  .backup directory created, mode 700, owner cadet.\n11/02 03:12  Likely a former trainee's credential backup; mode changed to 000." : "11/01 22:07  网关例行巡检，未发现异常。\n11/02 03:10  发现 .backup 目录被创建，权限 700，所有者 cadet。\n11/02 03:12  疑似前学员留下的凭据备份，文件权限被改成 000。");
+    } else if (c === "clear") {
+      state.term.clear();
+    } else if (c === "help") {
+      demoOut("演示模式可用：ls / ls -la / pwd / whoami / cat README.first / cat notes.txt / clear / submit FLAG{...}");
+    } else {
+      demoOut("bash: " + c.split(/\s+/)[0] + ": command not found");
+    }
+    demoPrompt();
+  }
+
   function insertText(text) {
     var clean = String(text).replace(/\x1b\[20[01]~/g, "");
     for (var i = 0; i < clean.length; i++) {
@@ -308,9 +475,12 @@
           if (state.history.length > 200) state.history.shift();
           state.historyIndex = state.history.length;
           if (isGameCommand(cmd)) handleGameCommand(cmd);
+          else if (state.demo) demoCommand(cmd);
           else sendRaw(cmd + "\r");
           setTimeout(evaluate, 250);
           setTimeout(evaluate, 1200);
+        } else if (state.demo) {
+          demoPrompt();
         } else {
           sendRaw("\r");
         }
@@ -324,7 +494,8 @@
       } else if (ch === "\x03") {
         state.lineBuf = "";
         state.term.write("^C\r\n");
-        sendRaw("\x03");
+        if (state.demo) demoPrompt();
+        else sendRaw("\x03");
       } else if (ch >= " ") {
         state.lineBuf += ch;
         state.term.write(ch);
@@ -442,13 +613,15 @@
     var r = RANKS[0];
     for (var i = 0; i < RANKS.length; i++) { if (state.xp >= RANKS[i].xp) r = RANKS[i]; }
     var total = order().length;
-    $("#modal-title").textContent = "结业评估";
+    var en = state.lang === "en";
+    var rn = en ? (r.en || r.name) : r.name;
+    $("#modal-title").textContent = t("gradTitle");
     $("#modal-body").innerHTML =
-      '<h4>训练营结业</h4>' +
-      '<p>任务完成：' + total + ' / ' + total + '　总经验：' + state.xp + ' XP　段位：' + r.name + '（' + r.lv + '）</p>' +
-      '<p>K：你从一台训练网关走到了一份能站住脚的证据链。技术只是工具，判断才是你的。</p>' +
-      '<p>下一步：DLC（红队靶场 / AI 安全 / 逆向入门）或继续复习错题。</p>' +
-      '<p><button id="grad-close" class="action" style="max-width:160px">关闭</button></p>';
+      '<h4>' + t("gradDone") + '</h4>' +
+      '<p>' + t("gradMissions") + ': ' + total + ' / ' + total + '  ·  ' + t("gradXp") + ': ' + state.xp + ' XP  ·  ' + t("gradRank") + ': ' + rn + ' (' + r.lv + ')</p>' +
+      '<p>' + (en ? "K: You went from a training gateway to an evidence chain that holds up. Technology is only a tool; judgment is yours." : "K：你从一台训练网关走到了一份能站住脚的证据链。技术只是工具，判断才是你的。") + '</p>' +
+      '<p>' + t("gradNext") + '</p>' +
+      '<p><button id="grad-close" class="action" style="max-width:160px">' + t("gradClose") + '</button></p>';
     $("#modal").classList.remove("hidden");
     $("#grad-close").addEventListener("click", function () { $("#modal").classList.add("hidden"); });
   }
@@ -461,18 +634,18 @@
       state.xp += (m.reward && m.reward.xp) || 100;
       var nx = (m.reward && m.reward.unlock) || nextOf(m.id);
       if (nx && state.unlocked.indexOf(nx) < 0) state.unlocked.push(nx);
-      toast("任务完成：" + m.title + "  +" + ((m.reward && m.reward.xp) || 100) + " XP");
+      toast(t("missionComplete") + m.title + "  +" + ((m.reward && m.reward.xp) || 100) + " XP");
     }
     save();
     renderAll();
     if (allDone()) setTimeout(showGraduation, 700);
     if (state.term) {
       state.term.writeln("");
-      state.term.writeln("[任务完成] " + m.title + (first ? "  +" + ((m.reward && m.reward.xp) || 100) + " XP" : "（复训）"));
-      state.term.writeln("[复盘] " + m.debrief);
+      state.term.writeln("[" + t("complete") + "] " + m.title + (first ? "  +" + ((m.reward && m.reward.xp) || 100) + " XP" : t("retrain")));
+      state.term.writeln("[" + t("debrief") + "] " + m.debrief);
       if (m.reward && m.reward.unlock) {
         var nm = mission(m.reward.unlock);
-        if (nm) state.term.writeln("[已解锁] " + nm.title + "（左侧任务列表进入）");
+        if (nm) state.term.writeln("[" + t("unlocked") + "] " + nm.title);
       }
     }
   }
@@ -481,7 +654,7 @@
     var r = RANKS[0], idx = 0;
     for (var i = 0; i < RANKS.length; i++) { if (state.xp >= RANKS[i].xp) { r = RANKS[i]; idx = i; } }
     var nx = RANKS[idx + 1];
-    $("#rank-name").textContent = r.name;
+    $("#rank-name").textContent = state.lang === "en" ? (r.en || r.name) : r.name;
     $("#rank-lv").textContent = r.lv;
     $("#xp-text").textContent = state.xp + " / " + (nx ? nx.xp : "MAX");
     var base = r.xp, top = nx ? nx.xp : r.xp + 1;
@@ -497,7 +670,7 @@
     chapters.forEach(function (ch) {
       var title = document.createElement("div");
       title.className = "chapter";
-      title.textContent = ch.title;
+      title.textContent = chapterTitle(ch);
       box.appendChild(title);
       (ch.missions || []).forEach(function (id) {
         total++;
@@ -510,7 +683,7 @@
         if (!isUnlocked(id)) cls += " locked";
         el.className = cls;
         el.innerHTML = '<span class="m-dot"></span><span class="m-name">' + esc(m.title) + '</span><span class="m-tag">' +
-          (state.completed[id] && state.completed[id].done ? "已完成" : (state.current === id ? "进行中" : (isUnlocked(id) ? "可进入" : "锁定"))) + '</span>';
+          (state.completed[id] && state.completed[id].done ? t("done") : (state.current === id ? t("active") : (isUnlocked(id) ? t("available") : t("locked")))) + '</span>';
         el.addEventListener("click", function () { enterMission(id); });
         box.appendChild(el);
       });
@@ -520,7 +693,7 @@
 
   function renderObjectives() {
     var m = mission(state.current);
-    if (!m) { $("#objectives").innerHTML = ""; $("#obj-title").textContent = "载入中…"; return; }
+    if (!m) { $("#objectives").innerHTML = ""; $("#obj-title").textContent = t("loading"); return; }
     $("#obj-title").textContent = m.objective;
     $("#mission-code").textContent = m.codename || m.id;
     var rec = state.completed[state.current] || { steps: [] };
@@ -541,7 +714,7 @@
       var li2 = document.createElement("li");
       var fd = rec.done;
       li2.className = fd ? "done" : (allStepsDone ? "current" : "");
-      li2.innerHTML = '<span class="box"></span>提交 flag';
+      li2.innerHTML = '<span class="box"></span>' + t("submitFlag");
       ul.appendChild(li2);
     }
   }
@@ -552,7 +725,7 @@
     $("#brief-code").textContent = m.codename || m.id;
     var html = "";
     (m.brief || []).forEach(function (line) { html += '<div class="npc-line">' + esc(line) + '</div>'; });
-    html += '<div class="obj">目标：' + esc(m.objective) + '</div>';
+    html += '<div class="obj">' + t("objective") + '：' + esc(m.objective) + '</div>';
     $("#brief").innerHTML = html;
   }
 
@@ -561,20 +734,20 @@
     var box = $("#knowledge-list");
     box.innerHTML = "";
     var ids = (m && m.knowledge) || [];
-    $("#knowledge-count").textContent = ids.length + " 张";
+    $("#knowledge-count").textContent = ids.length + " " + (ids.length === 1 ? t("card") : t("cards"));
     ids.forEach(function (kid, idx) {
-      var card = state.content.knowledge[kid];
+      var card = localizeCard(state.content.knowledge[kid]);
       if (!card) return;
       var d = document.createElement("details");
       d.className = "kcard";
       if (idx === 0) d.open = true;
       var body = esc(card.body).replace(/\n/g, "<br>");
       var cites = (card.citations || []).map(function (c) {
-        var loc = c.locator || (c.pageLabel ? "第 " + c.pageLabel + " 页" : "");
+        var loc = c.locator || (c.pageLabel ? (state.lang === "en" ? "Page " + c.pageLabel : "第 " + c.pageLabel + " 页") : "");
         return '<div class="cite">' + esc(c.title || "引用") + " · " + esc(loc) + " · " +
           (c.kind === "kb" ? '<span class="c-verified">已核验</span>' : '<span class="c-pending">待入库</span>') + "</div>";
       }).join("");
-      var mis = (card.misconceptions || []).map(function (x) { return '<div class="misconception">易错：' + esc(x) + "</div>"; }).join("");
+      var mis = (card.misconceptions || []).map(function (x) { return '<div class="misconception">' + t("misconception") + '：' + esc(x) + "</div>"; }).join("");
       d.innerHTML = '<summary><span class="ktag">' + esc((card.module || "").toUpperCase()) + '</span><span class="kname">' + esc(card.title) + '</span><span class="arrow">›</span></summary>' +
         '<div class="kbody"><p>' + body + "</p>" + mis + cites + "</div>";
       box.appendChild(d);
@@ -585,7 +758,8 @@
 
   function enterMission(id) {
     if (!state.content || !mission(id)) return;
-    if (!isUnlocked(id)) { toast("任务未解锁：先完成当前任务", false); return; }
+    if (!isUnlocked(id)) { toast(t("lockedToast"), false); return; }
+    if (state.demo && id !== "m0-1") { toast(t("demoOnly"), false); return; }
     state.current = id;
     state.history = [];
     state.output = "";
@@ -598,8 +772,8 @@
     if (state.term) {
       state.term.writeln("");
       state.term.writeln("=== " + mission(id).title + " ===");
-      state.term.writeln("目标：" + mission(id).objective);
-      state.term.writeln("（左侧看目标，卡住了点提示）");
+      state.term.writeln(t("bannerTarget") + mission(id).objective);
+      state.term.writeln(t("bannerHint"));
     }
   }
 
@@ -611,11 +785,11 @@
     for (var i = 0; i < m.steps.length; i++) {
       if (rec.steps.indexOf(m.steps[i].id) < 0) { step = m.steps[i]; break; }
     }
-    if (!step) { toast("所有目标都完成了，提交 flag 试试"); return; }
+    if (!step) { toast(t("allDone")); return; }
     var lv = state.hints[state.current] || 0;
-    var text = (step.hint && step.hint[Math.min(lv, 2)]) || "先看清目标，再动手。";
+    var text = (step.hint && step.hint[Math.min(lv, 2)]) || t("hintFallback");
     var box = $("#hint-box");
-    box.textContent = "提示 " + (Math.min(lv, 2) + 1) + "/3：" + text;
+    box.textContent = t("hint") + " " + (Math.min(lv, 2) + 1) + "/3: " + text;
     box.classList.add("show");
     state.hints[state.current] = Math.min(lv + 1, 3);
     $("#hint-n").textContent = Math.min(lv + 1, 3) + " / 3";
@@ -627,11 +801,17 @@
       var r = await fetch("/api/health");
       var j = await r.json();
       var ok = j.ok && j.ssh && j.ssh.ready;
+      if (state.demo) {
+        $("#kb-pill").className = "kb-pill offline";
+        $("#kb-text").textContent = state.lang === "en" ? "Demo mode · simulated" : "演示模式 · 非真实终端";
+        return;
+      }
       $("#kb-pill").className = "kb-pill " + (ok ? "online" : "offline");
-      $("#kb-text").textContent = ok ? "靶机在线 · SSH 就绪" : (j.vm && j.vm.state === "running" ? "SSH 未就绪" : "靶机未启动");
+      $("#kb-text").textContent = ok ? (state.lang === "en" ? "VM online · SSH ready" : "靶机在线 · SSH 就绪") : (j.vm && j.vm.state === "running" ? (state.lang === "en" ? "SSH not ready" : "SSH 未就绪") : (state.lang === "en" ? "VM offline" : "靶机未启动"));
+      if (!ok && !state.demo && !state.connected) { $("#btn-demo").style.display = ""; } else if (ok) { $("#btn-demo").style.display = "none"; }
     } catch (e) {
       $("#kb-pill").className = "kb-pill offline";
-      $("#kb-text").textContent = "服务未连接";
+      $("#kb-text").textContent = state.lang === "en" ? "Server unreachable" : "服务未连接";
     }
   }
 
@@ -682,13 +862,19 @@
   }
 
   function showHelp() {
-    $("#modal-title").textContent = "帮助";
-    $("#modal-body").innerHTML =
-      '<h4>怎么玩</h4><p>左侧选任务 → 中间真实终端里操作 → 目标会自动打勾 → 提交 flag 通关。</p>' +
-      '<h4>常用命令</h4><p>ls -la 看全部文件（含隐藏）；cat 文件 读文件；chmod 600 文件 改权限；find . -name ".*" 找隐藏项；submit FLAG{...} 提交 flag。</p>' +
-      '<h4>卡住了</h4><p>点「提示」，按 方向 → 知识点 → 接近答案 三级给。不会直接给答案。</p>' +
-      '<h4>终端快捷键</h4><p>Tab 补全命令/路径；↑ / ↓ 翻命令历史；Ctrl+Shift+C 复制选中；Ctrl+V 粘贴；Ctrl+C 中断当前行。</p>' +
-      '<h4>注意</h4><p>终端连的是真实 Debian 靶机（VirtualBox）。玩坏了点右上角「重置靶机」。</p>';
+    var en = state.lang === "en";
+    $("#modal-title").textContent = en ? "Help" : "帮助";
+    $("#modal-body").innerHTML = en
+      ? '<h4>How to play</h4><p>Pick a mission on the left, work in the real terminal in the middle, tick objectives automatically, and submit the flag.</p>' +
+        '<h4>Common commands</h4><p>ls -la lists everything including hidden files; cat file reads a file; chmod 600 file changes permissions; find . -name ".*" finds hidden entries; submit FLAG{...} submits the flag.</p>' +
+        '<h4>Stuck</h4><p>Click Hint for three levels: direction -> concept -> near-answer. It never gives the answer directly.</p>' +
+        '<h4>Terminal shortcuts</h4><p>Tab completes commands/paths; Up/Down history; Ctrl+Shift+C copy selection; Ctrl+V paste; Ctrl+C interrupts the line.</p>' +
+        '<h4>Note</h4><p>The terminal connects to a real Debian VM (VirtualBox). If it breaks, click Reset VM.</p>'
+      : '<h4>怎么玩</h4><p>左侧选任务 → 中间真实终端里操作 → 目标会自动打勾 → 提交 flag 通关。</p>' +
+        '<h4>常用命令</h4><p>ls -la 看全部文件（含隐藏）；cat 文件 读文件；chmod 600 文件 改权限；find . -name ".*" 找隐藏项；submit FLAG{...} 提交 flag。</p>' +
+        '<h4>卡住了</h4><p>点「提示」，按 方向 → 知识点 → 接近答案 三级给。不会直接给答案。</p>' +
+        '<h4>终端快捷键</h4><p>Tab 补全命令/路径；↑ / ↓ 翻命令历史；Ctrl+Shift+C 复制选中；Ctrl+V 粘贴；Ctrl+C 中断当前行。</p>' +
+        '<h4>注意</h4><p>终端连的是真实 Debian 靶机（VirtualBox）。玩坏了点右上角「重置靶机」。</p>';
     $("#modal").classList.remove("hidden");
   }
 
@@ -716,6 +902,7 @@
       state.current = first;
     }
     if (!state.current) state.current = state.unlocked[0];
+    applyLang();
     renderAll();
     pollHealth();
     setInterval(pollHealth, 5000);
@@ -741,6 +928,8 @@
       copyText(sel); toast("已复制");
     });
     $("#btn-paste").addEventListener("click", pasteFromClipboard);
+    $("#btn-lang").addEventListener("click", toggleLang);
+    $("#btn-demo").addEventListener("click", startDemo);
     $("#btn-help").addEventListener("click", showHelp);
     $("#modal-close").addEventListener("click", function () { $("#modal").classList.add("hidden"); });
     $("#modal").addEventListener("click", function (e) { if (e.target.id === "modal") $("#modal").classList.add("hidden"); });

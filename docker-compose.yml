@@ -1,0 +1,9 @@
+services:
+  target:
+    build: ./docker/target
+    container_name: zeroday-target
+    hostname: camp-gw-01
+    init: true
+    ports:
+      - "2222:22"
+    restart: unless-stopped

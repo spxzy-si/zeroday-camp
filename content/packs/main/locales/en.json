@@ -1,0 +1,1088 @@
+{
+  "manifest": {
+    "chapters": {
+      "ch0": {
+        "title": "Prologue · Contact",
+        "summary": "Onboarding day; an anomaly appears on the training gateway camp-gw-01."
+      },
+      "ch1": {
+        "title": "Chapter 1 · The Boundaries of Privilege",
+        "summary": "Hidden accounts and abnormal permissions; the first real alert."
+      },
+      "ch2": {
+        "title": "Chapter 2 · Ghost in the Logs",
+        "summary": "There are two types of footprints in the logs: authorized drills and real attacks."
+      },
+      "ch3": {
+        "title": "Chapter 3 · Blade of Scripts",
+        "summary": "Leave repetitive work to scripts; first fix a broken scanner."
+      },
+      "ch4": {
+        "title": "Chapter 4 · The Dark Side of Memory",
+        "summary": "Read C code, compile it, run it, and fix an out-of-bounds write."
+      },
+      "ch5": {
+        "title": "Chapter 5 · Algorithm Toolbox",
+        "summary": "Binary search, loop invariants, and complexity: making tools find the last element."
+      },
+      "ch6": {
+        "title": "Chapter 6 · The White Hat's Bottom Line",
+        "summary": "Tighten configurations, protect keys, and finally expose the forged report with a chain of evidence."
+      }
+    }
+  },
+  "missions": {
+    "m0-1": {
+      "title": "Onboarding",
+      "brief": [
+        "K: Welcome. I'm K, leader of Response Team Seven.",
+        "K: Starting today, you'll practice on this machine. It's called camp-gw-01. It's a mirror, not production.",
+        "K: First, do one thing—get a clear look at this place. ls, cat, whoami—that's enough.",
+        "K: Read the notice, then hand in the flag."
+      ],
+      "objective": "Familiarize yourself with the training environment: inspect the directory, read the training notice, confirm your identity, and submit the flag.",
+      "debrief": "The training gateway is a mirror, not production. But sometimes the things in the mirror are more honest than production.",
+      "steps": {
+        "s1": {
+          "title": "View the current directory",
+          "hint": [
+            "First, take a look at what's in the current directory.",
+            "ls lists the directory; if you don't know where you are, run pwd first.",
+            "Input: ls"
+          ]
+        },
+        "s2": {
+          "title": "Read the training notice",
+          "hint": [
+            "There's a README.first in the directory.",
+            "cat is used to read text files.",
+            "Input: cat README.first"
+          ]
+        },
+        "s3": {
+          "title": "Confirm your identity",
+          "hint": [
+            "Confirm who you are right now.",
+            "whoami prints the current username.",
+            "Input: whoami"
+          ]
+        }
+      }
+    },
+    "m1-1": {
+      "title": "Ghost Account",
+      "brief": [
+        "K: The gateway has been tampered with.",
+        "K: Don't rush in. First, get a clear picture of the structure.",
+        "K: Check /home/cadet, and pay special attention to things that are \"invisible.\"",
+        "K: Once you've read it, hand the flag to me."
+      ],
+      "objective": "Find the credential backup in the hidden directory, fix the permissions, and read it out.",
+      "debrief": "Hidden files aren't deleted, it's just a naming convention; for truly sensitive files, you also need to look at the permission bits. The easiest mistake to make: using 777 as a universal fix—that's taking the door off its hinges.",
+      "steps": {
+        "s1": {
+          "title": "List hidden files",
+          "hint": [
+            "By default, ls doesn't show files starting with a dot.",
+            "Use ls -a or ls -la.",
+            "Enter: ls -la"
+          ]
+        },
+        "s2": {
+          "title": "Recursively find hidden items",
+          "hint": [
+            "Besides .backup, are there any other hidden items?",
+            "find can search recursively, and -name matches names.",
+            "Enter: find /home/cadet -name \".*\" -maxdepth 2"
+          ]
+        },
+        "s3": {
+          "title": "Check permission bits",
+          "hint": [
+            "First, look at the permissions on creds.txt.",
+            "stat -c '%a' file lets you see just the octal permissions.",
+            "Enter: stat -c '%a %U %n' .backup/creds.txt"
+          ]
+        },
+        "s4": {
+          "title": "Try to read it",
+          "hint": [
+            "What happens if you read it directly?",
+            "When permissions are insufficient, cat will report Permission denied.",
+            "Enter: cat .backup/creds.txt"
+          ]
+        },
+        "s5": {
+          "title": "Check the timeline",
+          "hint": [
+            "notes.txt contains the timeline.",
+            "Use cat to read it, and pay attention to the time 03:10.",
+            "Enter: cat notes.txt"
+          ]
+        },
+        "s6": {
+          "title": "Answer: directory creation time",
+          "hint": [
+            "notes.txt records the creation time of .backup.",
+            "The format is HH:MM.",
+            "Enter: answer 03:10"
+          ]
+        },
+        "s7": {
+          "title": "Fix permissions",
+          "hint": [
+            "Only the owner needs read and write access.",
+            "600 means the owner has rw-, and group and others have no permissions.",
+            "Enter: chmod 600 .backup/creds.txt"
+          ]
+        },
+        "s8": {
+          "title": "Read the credentials",
+          "hint": [
+            "Once the permissions are fixed, you can read it.",
+            "Use cat to read the file, and look for the line with the token.",
+            "Enter: cat .backup/creds.txt"
+          ]
+        }
+      }
+    },
+    "m2-1": {
+      "title": "Who Is Logging In",
+      "brief": [
+        "K: Alerts keep piling up. Lin Lan says half of them are drills.",
+        "K: Go to logs/auth.log and look at failed logins to find the recurring source.",
+        "K: Don't just look at one line—run a count."
+      ],
+      "objective": "Find the source IP with the most failed logins in auth.log.",
+      "debrief": "Log analysis is filter first, then count: use grep to narrow the range, sort to bring identical lines together, and only then can uniq -c count correctly. Don't forget to distinguish drill noise.",
+      "steps": {
+        "s1": {
+          "title": "View the log directory",
+          "hint": [
+            "There are logs in the logs directory.",
+            "Use ls to see the directory contents.",
+            "Enter: ls logs"
+          ]
+        },
+        "s2": {
+          "title": "Filter out failed logins",
+          "hint": [
+            "First look only at failed login lines.",
+            "Use grep to filter by keyword.",
+            "Enter: grep \"Failed password\" logs/auth.log"
+          ]
+        },
+        "s3": {
+          "title": "Count source frequency",
+          "hint": [
+            "You need to count how many times each IP appears.",
+            "Pipe + sort + uniq -c.",
+            "Enter: grep \"Failed password\" logs/auth.log | sort | uniq -c"
+          ]
+        },
+        "s4": {
+          "title": "Read the analysis conclusion",
+          "hint": [
+            "There is an analysis conclusion in logs.",
+            "Use cat to read it.",
+            "Enter: cat logs/incident.txt"
+          ]
+        },
+        "s5": {
+          "title": "Answer: attacker source IP",
+          "hint": [
+            "The IP with the highest count in the results.",
+            "The format is dotted decimal.",
+            "Enter: answer 203.0.113.47"
+          ]
+        }
+      }
+    },
+    "m2-2": {
+      "title": "Noise and Signal",
+      "brief": [
+        "K: There is another type of traffic coming from an authorized exercise.",
+        "K: There's an exercise notice in logs/README.txt, read it first.",
+        "K: Find the exercise source and prove you can tell noise from signal."
+      ],
+      "objective": "Distinguish exercise traffic from real attacks and find the exercise source IP.",
+      "debrief": "Exercise traffic and real attacks will appear in the logs at the same time. Source subnet, exercise notice, and time window—only when all three corroborate each other can you draw a conclusion.",
+      "steps": {
+        "s1": {
+          "title": "Read the exercise notice",
+          "hint": [
+            "There's a README in logs.",
+            "cat it and pay attention to the exercise subnet.",
+            "Input: cat logs/README.txt"
+          ]
+        },
+        "s2": {
+          "title": "Filter exercise sources",
+          "hint": [
+            "Use an IP from the exercise subnet to search the logs.",
+            "grep filters directly.",
+            "Input: grep \"198.51.100.23\" logs/auth.log"
+          ]
+        },
+        "s3": {
+          "title": "Answer: exercise source IP",
+          "hint": [
+            "The README states the exercise source subnet.",
+            "The specific IP that appears in the logs.",
+            "Input: answer 198.51.100.23"
+          ]
+        },
+        "s4": {
+          "title": "Read the exercise conclusion",
+          "hint": [
+            "There's also an exercise conclusion in logs.",
+            "cat it.",
+            "Input: cat logs/exercise.txt"
+          ]
+        }
+      }
+    },
+    "m3-1": {
+      "title": "The Broken Scanner",
+      "brief": [
+        "K: Too many alerts. Lin Lan gave us an old script.",
+        "K: Run it first and see why there's no output.",
+        "K: Find the smallest problem, fix one spot, then verify."
+      ],
+      "objective": "Find and fix the matching bug in logscan.py so it outputs failed login statistics.",
+      "debrief": "The log lines start with a timestamp, but the pattern starts with Failed, so re.match never matches; changing it to re.search fixes it. When debugging, reproduce first, then make the smallest change.",
+      "steps": {
+        "s1": {
+          "title": "Read the scanner",
+          "hint": [
+            "Read the code first, don't rush to change it.",
+            "cat it and pay attention to the matching line.",
+            "Input: cat tools/logscan.py"
+          ]
+        },
+        "s2": {
+          "title": "Run it and observe",
+          "hint": [
+            "Run it and see what it outputs.",
+            "Execute the script with python3.",
+            "Input: python3 tools/logscan.py"
+          ]
+        },
+        "s3": {
+          "title": "Locate the suspicious line",
+          "hint": [
+            "Use grep to find the matching function.",
+            "grep -n shows line numbers.",
+            "Input: grep -n \"re.match\" tools/logscan.py"
+          ]
+        },
+        "s4": {
+          "title": "Answer: the problem function",
+          "hint": [
+            "The log lines don't start with Failed.",
+            "match only looks at the beginning, search scans the whole line.",
+            "Input: answer re.match"
+          ]
+        },
+        "s5": {
+          "title": "Minimal fix",
+          "hint": [
+            "Only change the matching function, don't rewrite it.",
+            "sed -i can do the replacement.",
+            "Input: sed -i 's/re.match(PATTERN, line)/re.search(PATTERN, line)/' tools/logscan.py"
+          ]
+        },
+        "s6": {
+          "title": "Verify again",
+          "hint": [
+            "Run the script again.",
+            "You should see the IPs and counts.",
+            "Input: python3 tools/logscan.py"
+          ]
+        }
+      }
+    },
+    "m4-1": {
+      "title": "Out-of-Bounds Index",
+      "brief": [
+        "K: There's a piece of C in the update package, and its behavior is wrong.",
+        "K: First compile and run it to see where the output goes wrong.",
+        "K: Find the out-of-bounds line, fix one spot, then verify."
+      ],
+      "objective": "Find and fix the out-of-bounds write in memdump.c so that marker is restored to K.",
+      "debrief": "name[8] writes out of bounds into the adjacent marker field; changing i <= 8 to i < 8 fixes it. Out-of-bounds access doesn't necessarily crash, but it will definitely corrupt something else.",
+      "steps": {
+        "s1": {
+          "title": "Read the C code",
+          "hint": [
+            "Read the code first, and pay attention to the order of struct fields.",
+            "Use cat to read it and look at name/marker/value.",
+            "Input: cat tools/memdump.c"
+          ]
+        },
+        "s2": {
+          "title": "Compile (with warnings)",
+          "hint": [
+            "Use -Wall to enable warnings.",
+            "gcc -Wall -o output sourcefile.",
+            "Input: gcc -Wall -o tools/memdump tools/memdump.c"
+          ]
+        },
+        "s3": {
+          "title": "Run it and observe the behavior",
+          "hint": [
+            "Run it and see what marker is.",
+            "./tools/memdump",
+            "Input: ./tools/memdump"
+          ]
+        },
+        "s4": {
+          "title": "Locate the out-of-bounds line",
+          "hint": [
+            "The loop condition may have one extra iteration.",
+            "Use grep -n to find <= 8.",
+            "Input: grep -n \"<= 8\" tools/memdump.c"
+          ]
+        },
+        "s5": {
+          "title": "Answer: the out-of-bounds condition",
+          "hint": [
+            "The array length is 8, so valid indices go up to 7.",
+            "If the loop condition is written as i <= 8, it runs one extra time.",
+            "Input: answer i <= 8"
+          ]
+        },
+        "s6": {
+          "title": "Minimal fix",
+          "hint": [
+            "Only change the loop condition.",
+            "Use sed -i to replace <= with <.",
+            "Input: sed -i 's/i <= 8/i < 8/' tools/memdump.c"
+          ]
+        },
+        "s7": {
+          "title": "Recompile and verify",
+          "hint": [
+            "Recompile and run.",
+            "Chain them with &&.",
+            "Input: gcc -Wall -o tools/memdump tools/memdump.c && ./tools/memdump"
+          ]
+        }
+      }
+    },
+    "m5-1": {
+      "title": "The Boundary Dichotomy",
+      "brief": [
+        "K: The tool searches for a target in a sorted array, but now it returns -1.",
+        "K: Run it first, then look at the loop condition.",
+        "K: Only change the boundary, don't rewrite the whole function."
+      ],
+      "objective": "Fix the loop boundary in bsearch.py so that target 9990 returns index 999.",
+      "debrief": "while low < high exits early when low==high, so the last candidate element is never checked; change it to low <= high to cover the single-element interval.",
+      "steps": {
+        "s1": {
+          "title": "Read the binary search implementation",
+          "hint": [
+            "Read the code first, pay attention to the while condition.",
+            "Use cat to read it and see how low/high converge.",
+            "Input: cat tools/bsearch.py"
+          ]
+        },
+        "s2": {
+          "title": "Run it to see the behavior",
+          "hint": [
+            "Run it; the target is at the end.",
+            "Execute the script with python3.",
+            "Input: python3 tools/bsearch.py"
+          ]
+        },
+        "s3": {
+          "title": "Locate the loop condition",
+          "hint": [
+            "Use grep to find while.",
+            "grep -n shows line numbers.",
+            "Input: grep -n \"while low < high\" tools/bsearch.py"
+          ]
+        },
+        "s4": {
+          "title": "Answer: the correct condition",
+          "hint": [
+            "When low==high you still need to check the last element.",
+            "Change < to <=.",
+            "Input: answer low <= high"
+          ]
+        },
+        "s5": {
+          "title": "Minimal fix",
+          "hint": [
+            "Only change the loop condition.",
+            "Use sed -i to do the replacement.",
+            "Input: sed -i 's/while low < high/while low <= high/' tools/bsearch.py"
+          ]
+        },
+        "s6": {
+          "title": "Re-verify",
+          "hint": [
+            "Run it again.",
+            "Target 9990 is at index 999.",
+            "Input: python3 tools/bsearch.py"
+          ]
+        }
+      }
+    },
+    "m6-1": {
+      "title": "Least Privilege",
+      "brief": [
+        "K: The web service configuration is too loose.",
+        "K: Listening address, debug switch, key permissions—tighten them one by one.",
+        "K: After fixing, make check.py say OK."
+      ],
+      "objective": "Change BIND back to 127.0.0.1, turn off DEBUG, set secret.key permissions to 600, and make check.py output OK.",
+      "debrief": "Least privilege: only listen on the addresses you need, turn off debugging, set the key to 600. Verify after each change, and finally make the check script say OK.",
+      "steps": {
+        "s1": {
+          "title": "Inspect the web directory",
+          "hint": [
+            "First see what's in the directory and what the permissions are.",
+            "ls -la web.",
+            "Enter: ls -la web"
+          ]
+        },
+        "s2": {
+          "title": "Read the configuration",
+          "hint": [
+            "Look at BIND and DEBUG.",
+            "Read it with cat.",
+            "Enter: cat web/config.py"
+          ]
+        },
+        "s3": {
+          "title": "Run the check",
+          "hint": [
+            "There's a check.py.",
+            "Run it with python3.",
+            "Enter: python3 web/check.py"
+          ]
+        },
+        "s4": {
+          "title": "Listen only on localhost",
+          "hint": [
+            "Change BIND to 127.0.0.1.",
+            "Replace with sed -i.",
+            "Enter: sed -i 's/0.0.0.0/127.0.0.1/' web/config.py"
+          ]
+        },
+        "s5": {
+          "title": "Turn off DEBUG",
+          "hint": [
+            "Change DEBUG to False.",
+            "Replace with sed -i.",
+            "Enter: sed -i 's/DEBUG = True/DEBUG = False/' web/config.py"
+          ]
+        },
+        "s6": {
+          "title": "Tighten key permissions",
+          "hint": [
+            "Give the key read/write access to the owner only.",
+            "chmod 600.",
+            "Enter: chmod 600 web/secret.key"
+          ]
+        },
+        "s7": {
+          "title": "Re-check",
+          "hint": [
+            "Run check.py again.",
+            "It should output OK.",
+            "Enter: python3 web/check.py"
+          ]
+        }
+      }
+    },
+    "m6-2": {
+      "title": "Zero Day",
+      "brief": [
+        "K: Aurora's report is about to be published, saying the platform is risk-free.",
+        "K: Check the page it cites, then decide whether to trust it.",
+        "K: Let the evidence speak."
+      ],
+      "objective": "Verify the citations in Aurora's report, determine that it is untrustworthy, and submit your conclusion.",
+      "debrief": "A professionally written report is not necessarily credible; if the page number, section, and original quote don't match up, the citation is forged. The chain of evidence is the white hat's bottom line.",
+      "steps": {
+        "s1": {
+          "title": "Read the Aurora report",
+          "hint": [
+            "First see how the report is written.",
+            "cat to read it, pay attention to page numbers.",
+            "Input: cat reports/aurora.txt"
+          ]
+        },
+        "s2": {
+          "title": "Locate the suspicious page number",
+          "hint": [
+            "The report cites page 217.",
+            "grep -n 217.",
+            "Input: grep -n \"217\" reports/aurora.txt"
+          ]
+        },
+        "s3": {
+          "title": "Read the verification record",
+          "hint": [
+            "There is a verification record in reports.",
+            "cat to read it.",
+            "Input: cat reports/evidence.txt"
+          ]
+        },
+        "s4": {
+          "title": "Answer: conclusion",
+          "hint": [
+            "Page 217 is not a model evaluation.",
+            "The citation is forged.",
+            "Input: answer 伪造"
+          ]
+        }
+      }
+    }
+  },
+  "knowledge": {
+    "k-bisect": {
+      "title": "Binary Search and Boundary Conditions",
+      "summary": "Binary search cuts the range in half each time; the loop condition determines whether the last element gets checked.",
+      "body": "Binary search repeatedly compares the midpoint in a sorted array, halving the search range, with complexity O(log n). The core is not just \"cutting in half\" but the boundaries: how low/high are updated must match the while condition.\n\nIf you write while low < high, the loop exits when low and high converge to the same index, and the last candidate element is never checked—so if the target is exactly at the end, it returns -1. Change it to while low <= high to cover the single-element interval.\n\nThe most common mistake: only testing the middle value, not the first and last elements.",
+      "misconceptions": [
+        "Binary search will never go wrong as long as the array is sorted",
+        "The loop condition is just a stylistic difference and doesn't affect the result"
+      ],
+      "checkpoint": [
+        {
+          "q": "In a binary search with while low < high, which case is most easily missed?",
+          "options": [
+            "The middle element",
+            "The last candidate element",
+            "The first element"
+          ],
+          "answer": 1,
+          "explain": "When low==high the loop exits, and the last candidate is never checked."
+        }
+      ],
+      "citations": [
+        {
+          "title": "Grokking Algorithms",
+          "locator": "Chapter 1 Binary Search"
+        }
+      ]
+    },
+    "k-c-debug": {
+      "title": "Compiler warnings and minimal fixes",
+      "summary": "First enable -Wall to see warnings, then run the program and compare output; change only one thing at a time, and recompile to verify after each change.",
+      "body": "GCC's -Wall enables a set of common warnings, including array out-of-bounds, uninitialized variables, implicit declarations, and more. Many memory problems are already hinted at during compilation—do not ignore warnings.\n\nDebugging order: compile (check warnings) → run (check output) → compare against expectations to locate the difference → make the minimal change → recompile and run. Do not change many things at once, otherwise you cannot tell which change took effect.\n\nThe most common mistake: treating warnings as noise and turning them off with -w.",
+      "misconceptions": [
+        "Warnings can be ignored",
+        "The more changes, the more stable"
+      ],
+      "checkpoint": [
+        {
+          "q": "When compiling a C program, which option should you add first to see warnings?",
+          "options": [
+            "-O3",
+            "-Wall",
+            "-g"
+          ],
+          "answer": 1,
+          "explain": "-Wall enables common warnings."
+        }
+      ],
+      "citations": [
+        {
+          "title": "C Primer Plus (6th Edition)",
+          "locator": "Chapter 2: Introduction to C"
+        }
+      ]
+    },
+    "k-c-pointer": {
+      "title": "C Arrays, Pointers, and Bounds",
+      "summary": "Array subscripts start at 0; for an array of length N, the valid subscripts are 0..N-1. An out-of-bounds write will step on adjacent memory.",
+      "body": "C arrays do not check bounds: after declaring char name[8], the only valid subscripts are 0 through 7. Writing name[8] will not raise an error; instead it writes into the memory after the array—which could be another field, a return address on the stack, or some other variable.\n\nIn most expressions, an array name decays into a pointer to its first element, so name and &name[0] are often treated as the same address; but sizeof(name) is still the size of the entire array. Understanding this is what lets you see why an out-of-bounds access does not necessarily crash immediately.\n\nThe most common mistake: treating \"it compiles and it runs\" as \"there is no problem.\"",
+      "misconceptions": [
+        "An out-of-bounds access will definitely crash",
+        "The compiler will check array bounds for you"
+      ],
+      "checkpoint": [
+        {
+          "q": "What is the valid subscript range for char name[8]?",
+          "options": [
+            "1..8",
+            "0..7",
+            "0..8"
+          ],
+          "answer": 1,
+          "explain": "For an array of length 8, the subscripts are 0 through 7."
+        }
+      ],
+      "citations": [
+        {
+          "title": "C Primer Plus (6th Edition)",
+          "locator": "Chapter 10: Arrays and Pointers"
+        }
+      ]
+    },
+    "k-c-struct": {
+      "title": "Struct layout and adjacent fields",
+      "summary": "Struct fields are laid out in declaration order, with possible alignment padding in between; an out-of-bounds write may overwrite the next field.",
+      "body": "A struct's fields are stored in declaration order, and the compiler inserts padding bytes according to alignment requirements. For example, in char name[8]; char marker; int value;, marker immediately follows name, so writing out of bounds to name[8] writes exactly into marker.\n\nThis means an \"out-of-bounds\" write doesn't necessarily go far away; it often quietly modifies an adjacent field, making the program output a value that looks \"inexplicable.\" When investigating, first compare against the struct layout, then check which field was modified.\n\nThe most common mistake: looking only at the array itself and not at what follows it.",
+      "misconceptions": [
+        "There are no gaps between struct fields",
+        "An out-of-bounds write only affects the array itself"
+      ],
+      "checkpoint": [
+        {
+          "q": "In char name[8]; char marker;, who is name[8] most likely to overwrite?",
+          "options": [
+            "marker",
+            "the return address",
+            "nothing will be overwritten"
+          ],
+          "answer": 0,
+          "explain": "marker immediately follows name."
+        }
+      ],
+      "citations": [
+        {
+          "title": "C Programming: A Modern Approach (2nd Edition)",
+          "locator": "Chapter 16 Structs"
+        }
+      ]
+    },
+    "k-complexity": {
+      "title": "Complexity Intuition: O(n) vs O(log n)",
+      "summary": "Linear scan looks n times, binary search looks log n times; the larger the data, the more obvious the difference.",
+      "body": "Complexity describes \"how the workload grows as the input gets larger.\" A linear scan must check n elements, which is O(n); binary search halves the input each time, which is O(log n).\n\nWith 1000 elements, linear takes at most 1000 steps, while binary takes at most about 10; with 1 million elements, linear takes 1 million steps, while binary takes about 20. The difference is not in the constant, but in the growth pattern.\n\nThe easiest mistake: only looking at whether the code is \"short\" and not at how it grows with the amount of data.",
+      "misconceptions": [
+        "Fewer lines of code always means faster",
+        "O(log n) and O(n) make no difference on small data, so they never make a difference"
+      ],
+      "checkpoint": [
+        {
+          "q": "When searching among 1 million sorted elements, about how many comparisons does binary search need?",
+          "options": [
+            "1 million",
+            "about 20",
+            "about 1000"
+          ],
+          "answer": 1,
+          "explain": "log2(1,000,000) is about 20."
+        }
+      ],
+      "citations": [
+        {
+          "title": "Grokking Algorithms",
+          "locator": "Chapter 1, Big O notation"
+        }
+      ]
+    },
+    "k-evidence-report": {
+      "title": "Evidence Chain and Incident Report",
+      "summary": "Every conclusion in a report must be traceable to evidence; if the citations don't match, the conclusions don't hold.",
+      "body": "An incident report is not \"I think,\" but \"evidence supports.\" Every technical conclusion should be traceable to a verifiable original page, log line, or file hash.\n\nWhen checking citations, look at at least three things: is the book title/number correct, does the page number exist, and is the original quote actually on that page. If any one of these doesn't match, the citation cannot serve as a basis; if it's a key conclusion, the entire report must be sent back.\n\nThe most common mistake: only looking at \"the report is written very professionally\" without verifying the citations.",
+      "misconceptions": [
+        "A long report is credible",
+        "If the page number matches, the original text matches"
+      ],
+      "checkpoint": [
+        {
+          "q": "When verifying a textbook citation, which step is the least dispensable?",
+          "options": [
+            "Check the author's fame",
+            "Read back to the original page to confirm the quote",
+            "Check the formatting"
+          ],
+          "answer": 1,
+          "explain": "Citations must be verified against the original page."
+        }
+      ],
+      "citations": [
+        {
+          "title": "白帽子讲Web安全（第 2 版）",
+          "locator": "第 16 章 安全运营"
+        }
+      ]
+    },
+    "k-evidence": {
+      "title": "Evidence and Citations: Why You Must Read Back the Original Page",
+      "summary": "Retrieved snippets can only be used to find candidates, not directly as evidence; citations must be verifiable against the original page.",
+      "body": "Every technical claim in an investigation report should be traceable back to a verifiable original page: book title, ISBN, page number, short quote from the source. Snippets in search results are only candidates and cannot be cited directly—snippets may be taken out of context, or may come from a table of contents or exercise page.\n\nThis project turns this into an \"evidence chain\": when writing a report, use the intel terminal to search, read back the full page, and then submit the citation; the system will verify it using the knowledge base's verify gate. Fabricated page numbers or quotes will be judged FAIL.\n\nThe most common mistake: treating \"I found it in search\" as \"that's what the book says.\"",
+      "misconceptions": [
+        "Retrieved snippets can be used directly as citations",
+        "If the page number matches, the viewpoint is correct"
+      ],
+      "checkpoint": [
+        {
+          "q": "When citing a textbook in a report, the correct approach is?",
+          "options": [
+            "Use the retrieved snippet directly",
+            "Read back the full page and confirm the original text before citing",
+            "Write the page number from memory"
+          ],
+          "answer": 1,
+          "explain": "Snippets are only for finding candidates; you must read back the original page before citing."
+        }
+      ],
+      "citations": [
+        {
+          "title": "Machine Learning (Watermelon Book)",
+          "locator": ""
+        }
+      ]
+    },
+    "k-least-priv": {
+      "title": "Least Privilege and Secure by Default",
+      "summary": "Services listen only on the addresses they need, debug switches are off by default, and permissions are granted on a least-needed basis.",
+      "body": "Principle of least privilege: a service gets only the minimum capability required to do its job. By default, a web service listens on 127.0.0.1 instead of 0.0.0.0, meaning only the local machine can access it; DEBUG is off by default, preventing error pages from leaking paths, variables, and stack traces.\n\nThe order for tightening configuration: first check the listening address, then the debug switch, and finally file and directory permissions. Verify after each change—don't change five things at once.\n\nThe most common mistake: carrying 0.0.0.0 + DEBUG into production for the sake of \"convenient debugging.\"",
+      "misconceptions": [
+        "Listening on 0.0.0.0 is just \"more convenient\"",
+        "DEBUG only affects how much is logged"
+      ],
+      "checkpoint": [
+        {
+          "q": "What is the safest listening address for a local development service?",
+          "options": [
+            "0.0.0.0",
+            "127.0.0.1",
+            "Public IP"
+          ],
+          "answer": 1,
+          "explain": "Listening only on the local machine reduces the attack surface."
+        }
+      ],
+      "citations": [
+        {
+          "title": "白帽子讲Web安全（第 2 版）",
+          "locator": "第 1 章 安全世界观"
+        }
+      ]
+    },
+    "k-linux-find": {
+      "title": "find and wildcards",
+      "summary": "find searches for files by path/name/attributes; -name supports wildcards.",
+      "body": "find traverses downward from the specified directory and finds files by condition. Common usage: find . -name \"*.log\", find /home -name \".*\" (find hidden items), find . -type f -mtime -1 (files modified in the last day).\n\nDifference from ls: ls only looks at one level, find recurses. When troubleshooting, use find to quickly locate \"files that shouldn't exist\".\n\nThe most common mistakes: wildcards not quoted, so the shell expands them first; or forgetting that -name only matches filenames, not paths.",
+      "misconceptions": [
+        "find only looks at the current directory like ls",
+        "wildcards work reliably without quotes"
+      ],
+      "checkpoint": [
+        {
+          "q": "To find all hidden files under /home/cadet, which command is most appropriate?",
+          "options": [
+            "ls /home/cadet",
+            "find /home/cadet -name \".*\"",
+            "cat /home/cadet"
+          ],
+          "answer": 1,
+          "explain": "find searches recursively, and -name \".*\" matches names starting with a dot."
+        }
+      ],
+      "citations": [
+        {
+          "title": "The Linux Command Line",
+          "locator": "Chapter 17 Finding Files"
+        }
+      ]
+    },
+    "k-linux-fs": {
+      "title": "File System and Paths",
+      "summary": "Linux organizes files as a tree; only after you understand pwd/ls/cd and absolute/relative paths can you even begin troubleshooting.",
+      "body": "The Linux file system is a tree rooted at /.\n/home/cadet is your home directory, and ~ is its shorthand.\n\nThe three most commonly used commands: pwd shows your current location; ls lists directory contents; cd changes directories. Paths come in two kinds: absolute paths (starting with /, such as /home/cadet/notes.txt) and relative paths (relative to the current directory, such as notes.txt or ../etc).\n\nThe most common mistake: typing commands blindly without knowing where you are. Run pwd first, then ls, and only then act.",
+      "misconceptions": [
+        "Thinking ~ is just any directory (it always refers to the current user's home directory)",
+        "Using a relative path as if it were an absolute path"
+      ],
+      "checkpoint": [
+        {
+          "q": "You are currently in /home/cadet. Where will you be after running cd ..?",
+          "options": [
+            "/home",
+            "/",
+            "/home/cadet/.."
+          ],
+          "answer": 0,
+          "explain": ".. means the parent directory, and the parent of /home/cadet is /home."
+        }
+      ],
+      "citations": [
+        {
+          "title": "The Linux Command Line",
+          "locator": "Chapters 2–3"
+        }
+      ]
+    },
+    "k-linux-grep": {
+      "title": "grep and initial log triage",
+      "summary": "grep filters text line by line; for log investigation, first narrow the scope with keywords, then count.",
+      "body": "grep matches patterns line by line in files or piped input. Common options: -i ignores case, -n shows line numbers. The usual order for log investigation is: first grep keywords (Failed, error, a certain IP), then count with sort/uniq, and finally go back to the original lines to verify.\n\nExample: grep \"Failed password\" /var/log/auth.log | sort | uniq -c.\n\nThe most common mistake: drawing conclusions just from the grep results. A snippet is not evidence; you must re-read the original lines and confirm the time and context.",
+      "misconceptions": [
+        "Treating grep snippets as complete evidence",
+        "Forgetting -i, which causes case variants to be missed"
+      ],
+      "checkpoint": [
+        {
+          "q": "To count the source IPs of failed logins in auth.log, what is the most direct first step?",
+          "options": [
+            "cat auth.log",
+            "grep \"Failed password\" auth.log",
+            "rm auth.log"
+          ],
+          "answer": 1,
+          "explain": "First use grep to narrow down to failed login lines, then consider counting."
+        }
+      ],
+      "citations": [
+        {
+          "title": "The Linux Command Line",
+          "locator": "Chapter 19 Regular Expressions and Text Processing"
+        }
+      ]
+    },
+    "k-linux-hidden": {
+      "title": "Hidden files and ls -a",
+      "summary": "Files starting with a dot are hidden files; ls does not show them by default, so use ls -a or ls -la.",
+      "body": "In Linux, a filename that starts with . is a \"hidden file\", such as .backup or .bashrc. It is not encrypted, nor deleted—it is just a naming convention that keeps the default ls from showing it.\n\nTo view hidden files: ls -a (show all) or ls -la (long format + all). When troubleshooting anomalies, look at hidden entries first, then permissions and timestamps.\n\nThe most common mistake: assuming that what ls shows is everything.",
+      "misconceptions": [
+        "Treating hidden files as \"system files\" and being afraid to look at them",
+        "Thinking ls -a shows file contents"
+      ],
+      "checkpoint": [
+        {
+          "q": "Which command can show the .backup directory?",
+          "options": [
+            "ls",
+            "ls -a",
+            "cat .backup"
+          ],
+          "answer": 1,
+          "explain": "Only ls -a shows hidden entries that start with a dot."
+        }
+      ],
+      "citations": [
+        {
+          "title": "The Linux Command Line",
+          "locator": "Chapter 3"
+        }
+      ]
+    },
+    "k-linux-perm": {
+      "title": "rwx permissions and chmod",
+      "summary": "Permissions are split into three groups: owner/group/other; chmod 600 means only the owner can read and write.",
+      "body": "Every file has three groups of permissions: owner (user), group, and other, each represented by rwx for read, write, and execute. In octal notation, r=4, w=2, x=1, so 600 = owner rw-, group ---, other ---.\n\nCommon usage: chmod 600 file (only you can read and write), chmod 700 directory (only you can enter), chmod 644 for regular files.\n\nThe most common mistake: using 777 as a universal fix—that's the equivalent of taking the door off its hinges. Grant permissions based on \"who needs what.\"",
+      "misconceptions": [
+        "777 is a universal fix",
+        "Permissions only affect \"whether you can view\", not \"whether you can modify\""
+      ],
+      "checkpoint": [
+        {
+          "q": "What does chmod 640 mean?",
+          "options": [
+            "Owner rw-, group r--, other ---",
+            "Owner rwx, group r-x, other ---",
+            "Everyone read-only"
+          ],
+          "answer": 0,
+          "explain": "6=rw-, 4=r--, 0=---."
+        }
+      ],
+      "citations": [
+        {
+          "title": "The Linux Command Line",
+          "locator": "Chapter 5 Permissions"
+        }
+      ]
+    },
+    "k-linux-pipe": {
+      "title": "Pipes, sort, and uniq -c",
+      "summary": "A pipe passes the output of one command to the next; sort | uniq -c is a common combination for counting frequencies.",
+      "body": "The pipe character | passes the output of the command on the left directly to the command on the right for processing, without writing to disk. The most common combination in log analysis is: first grep to filter, then sort to order, and finally uniq -c to count adjacent duplicate lines.\n\nExample: grep \"Failed password\" logs/auth.log | sort | uniq -c. Note that uniq only merges adjacent duplicate lines, so you must sort first; otherwise the same kind of line is scattered throughout the file, and the count will fragment into many segments.\n\nThe most common mistake: forgetting to sort and running uniq directly, resulting in every count being 1.",
+      "misconceptions": [
+        "uniq can count across the whole file (it only merges adjacent lines)",
+        "pipes write intermediate results to disk"
+      ],
+      "checkpoint": [
+        {
+          "q": "To count the frequency of failed login sources in auth.log, what is the correct combination?",
+          "options": [
+            "grep | uniq -c",
+            "grep | sort | uniq -c",
+            "cat | sort"
+          ],
+          "answer": 1,
+          "explain": "Sort first so identical lines are adjacent, then uniq -c can count them correctly."
+        }
+      ],
+      "citations": [
+        {
+          "title": "The Linux Command Line",
+          "locator": "Chapters 19–20"
+        }
+      ]
+    },
+    "k-log-noise": {
+      "title": "Noise and Signal in Logs",
+      "summary": "Logs contain both authorized exercises and real attacks; first check the source, time window, and exercise notice, then draw conclusions.",
+      "body": "In real environments, logs are never clean: monitoring probes, health checks, and authorized red team exercises all leave records. To determine whether a record is a \"signal,\" check at least three things: whether the source subnet belongs to a known exercise range, whether the time falls within the exercise window, and whether there is a corresponding exercise notice.\n\nIn this level, auth.log contains both exercise traffic from 198.51.100.0/24 and a real attack from 203.0.113.47. Don't convict just because there are \"many failed logins,\" and don't ignore a real attack just because \"there's an exercise.\"\n\nThe most common mistake: treating noise as signal, or treating signal as noise.",
+      "misconceptions": [
+        "Many failed logins always mean an attack",
+        "An exercise notice means all anomalies are exercises"
+      ],
+      "checkpoint": [
+        {
+          "q": "What is the most reliable basis for determining whether a login record comes from an exercise?",
+          "options": [
+            "A high number of failures",
+            "Source subnet + exercise notice + time window",
+            "The username looks like a test account"
+          ],
+          "answer": 1,
+          "explain": "Source, notice, and time window can corroborate each other."
+        }
+      ],
+      "citations": [
+        {
+          "title": "The Linux Command Line",
+          "locator": "Chapter 20 Logs"
+        }
+      ]
+    },
+    "k-loop-invariant": {
+      "title": "Loop invariant: what must hold at the end of each iteration",
+      "summary": "A loop invariant is an assertion that \"must be true at the end of each iteration\"; it helps you check boundaries and termination.",
+      "body": "A loop invariant is a tool for describing loop correctness: at the end of each iteration, some condition must hold. In binary search, a common invariant is \"if the target exists, it must be within the [low, high] interval\".\n\nCheck three things: Does it hold at initialization? Does it still hold after each iteration's update? Can you derive the conclusion when the loop ends? If while low < high makes the interval end early when low==high, this final single-element interval is never verified, and the invariant cannot give a conclusion at termination.\n\nThe most common mistake: focusing only on the loop body and not checking the state when the loop ends.",
+      "misconceptions": [
+        "Loop invariants are only used in formal courses",
+        "As long as the loop can terminate, the logic is correct"
+      ],
+      "checkpoint": [
+        {
+          "q": "What does a binary search invariant usually describe?",
+          "options": [
+            "The array is definitely sorted",
+            "If the target exists, it must be within the current interval",
+            "mid must equal the target"
+          ],
+          "answer": 1,
+          "explain": "The invariant maintains the fact that \"the target is within the interval\"."
+        }
+      ],
+      "citations": [
+        {
+          "title": "Algorithms (4th Edition)",
+          "locator": "Chapter 1: Analysis of Algorithms"
+        }
+      ]
+    },
+    "k-python-debug": {
+      "title": "Debugging: Reproduce first, then make minimal changes",
+      "summary": "First reproduce the problem reliably, then locate the smallest point of change; change only one thing at a time, and verify immediately after each change.",
+      "body": "Order of debugging: first reproduce (get the same error/empty output on every run), then narrow the scope (add prints, inspect intermediate variables), and finally make the minimal change and immediately rerun to verify.\n\nDon't change five places at once—afterwards you won't know which one made the difference. A common problem with logging scripts is \"no output\": first confirm the file path, then confirm that content is being read line by line, and finally confirm whether the match succeeded.\n\nThe easiest place to go wrong: rewriting an entire block of code on a hunch instead of first proving which line is the problem.",
+      "misconceptions": [
+        "The more you change, the faster it goes",
+        "No output means the file doesn't exist"
+      ],
+      "checkpoint": [
+        {
+          "q": "The script produces no output. What should the first step be?",
+          "options": [
+            "Rewrite the entire script",
+            "Reproduce and confirm which step fails: file path/reading/matching",
+            "Switch to another machine"
+          ],
+          "answer": 1,
+          "explain": "Reproduce and locate first, then change."
+        }
+      ],
+      "citations": [
+        {
+          "title": "Think Python",
+          "locator": "Chapter 20 Debugging"
+        }
+      ]
+    },
+    "k-python-file": {
+      "title": "Python Reading Files and with",
+      "summary": "Use open(..., encoding='utf-8') to read text; with handles automatic file closing.",
+      "body": "The basic way to read a text file in Python: with open(path, encoding='utf-8') as f: then for line in f to read line by line. with automatically closes the file when the code block ends, so you don't forget to close it.\n\nWhen processing Chinese logs, be sure to write encoding='utf-8', otherwise you may get garbled text on Windows or under a different locale. For large files, don't use f.read() to read everything at once; processing line by line saves memory.\n\nThe most common mistakes: forgetting encoding, or hardcoding a relative file path and then running from a different directory.",
+      "misconceptions": [
+        "open without encoding is always fine",
+        "with is just syntactic sugar; whether the file gets closed doesn't matter"
+      ],
+      "checkpoint": [
+        {
+          "q": "What is the recommended way to read UTF-8 text line by line?",
+          "options": [
+            "open(path).read()",
+            "with open(path, encoding='utf-8') as f: for line in f",
+            "open(path, 'rb').read()"
+          ],
+          "answer": 1,
+          "explain": "with + encoding is the reliable way to read text."
+        }
+      ],
+      "citations": [
+        {
+          "title": "Automate the Boring Stuff with Python",
+          "locator": "Chapter 9 Reading and Writing Files"
+        }
+      ]
+    },
+    "k-python-regex": {
+      "title": "re.match vs. re.search",
+      "summary": "match only matches from the beginning of the string; search scans the entire line. Use search when the log line does not start with the keyword.",
+      "body": "re.match(pattern, text) only attempts to match from the beginning of text; re.search(pattern, text) scans the entire string. Log lines usually start with a timestamp (Nov 2 03:01:12 ...), but the pattern is \"Failed password ...\", so you must use search.\n\nAnother common pitfall: a dot . in a regex means any character; to match a literal dot, write \\.; in Python, use raw strings r\"...\" to avoid backslashes being escaped.\n\nThe most common mistake: the pattern itself is correct, but match is used, so the result is always None.",
+      "misconceptions": [
+        "match and search are equivalent",
+        "The . in a regex is a literal dot"
+      ],
+      "checkpoint": [
+        {
+          "q": "The log line starts with a timestamp, and you want to match Failed password in the middle of the line. Which should you use?",
+          "options": [
+            "re.match",
+            "re.search",
+            "re.fullmatch"
+          ],
+          "answer": 1,
+          "explain": "search scans the entire line; match only looks at the beginning."
+        }
+      ],
+      "citations": [
+        {
+          "title": "Automate the Boring Stuff with Python",
+          "locator": "Chapter 7 Regular Expressions"
+        }
+      ]
+    },
+    "k-secret": {
+      "title": "Key file permissions",
+      "summary": "Key files should be readable and writable only by the owner (600); 644 means other users on the same machine can read them too.",
+      "body": "Files such as keys, tokens, and private keys should have permissions of 600 (only the owner can read and write). 644 allows other users on the same machine, as well as some misconfigured services, to read it.\n\nHow to check: ls -l or stat -c '%a' file. To fix: chmod 600 file. After fixing, re-verify rather than just assuming it's fine because \"the command didn't report an error.\"\n\nThe most common mistake: placing keys under the web root—even with 600 permissions, a static file service may still serve them out.",
+      "misconceptions": [
+        "644 is a \"secure default\"",
+        "As long as the filename isn't public, permissions don't matter"
+      ],
+      "checkpoint": [
+        {
+          "q": "What is the recommended permission for a key file?",
+          "options": [
+            "644",
+            "600",
+            "777"
+          ],
+          "answer": 1,
+          "explain": "Only the owner can read and write."
+        }
+      ],
+      "citations": [
+        {
+          "title": "白帽子讲Web安全（第 2 版）",
+          "locator": "第 2 章 浏览器安全"
+        }
+      ]
+    }
+  }
+}

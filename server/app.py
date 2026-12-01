@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import shlex
 import socket
 import subprocess
@@ -44,7 +45,10 @@ if not (WEB_DIR / "index.html").exists():
 
 VBM = CFG["vm"]["vbm"]
 VM = CFG["vm"]["name"]
-SNAPSHOT = CFG["vm"]["snapshot"]
+SNAPSHOT = CFG["vm"].get("snapshot", "base-v3")
+BACKEND = os.environ.get("ZERODAY_BACKEND", CFG["vm"].get("backend", "virtualbox")).lower()
+CONTAINER = CFG["vm"].get("docker_container", "zeroday-target")
+COMPOSE_FILE = CFG["vm"].get("docker_compose", "docker-compose.yml")
 SSH_HOST = CFG["ssh"]["host"]
 SSH_PORT = int(CFG["ssh"]["port"])
 SSH_USER = CFG["ssh"]["user"]
@@ -59,7 +63,20 @@ def vbm(*args, timeout=240):
         return 1, "", repr(e)
 
 
+def docker(*args, timeout=180):
+    try:
+        r = subprocess.run(["docker", *args], cwd=str(ROOT), capture_output=True, text=True, timeout=timeout)
+        return r.returncode, (r.stdout or "").strip(), (r.stderr or "").strip()
+    except Exception as e:
+        return 1, "", repr(e)
+
+
 def vm_state() -> str:
+    if BACKEND == "docker":
+        rc, out, err = docker("inspect", "-f", "{{.State.Running}}", CONTAINER, timeout=20)
+        if rc != 0:
+            return "missing"
+        return "running" if out.strip().lower() == "true" else "stopped"
     rc, out, err = vbm("showvminfo", VM, "--machinereadable", timeout=30)
     if rc != 0:
         return "missing"
@@ -67,6 +84,21 @@ def vm_state() -> str:
         if line.startswith("VMState="):
             return line.split("=", 1)[1].strip('"')
     return "unknown"
+
+
+def vm_start():
+    if BACKEND == "docker":
+        rc, out, err = docker("start", CONTAINER, timeout=60)
+        if rc == 0:
+            return rc, out, err
+        return docker("compose", "-f", str(ROOT / COMPOSE_FILE), "up", "-d", "--build", timeout=600)
+    return vbm("startvm", VM, "--type", "headless")
+
+
+def vm_stop():
+    if BACKEND == "docker":
+        return docker("stop", CONTAINER, timeout=60)
+    return vbm("controlvm", VM, "poweroff")
 
 
 def ssh_ready(timeout=3) -> bool:
@@ -101,9 +133,13 @@ def ssh_exec(cmd, timeout=15):
 
 def content_bundle():
     pack = ROOT / "content" / "packs" / "main"
-    out = {"manifest": None, "knowledge": {}, "missions": {}}
+    out = {"manifest": None, "knowledge": {}, "missions": {}, "locales": {}}
     try:
         out["manifest"] = json.loads((pack / "manifest.json").read_text(encoding="utf-8"))
+        loc_dir = pack / "locales"
+        if loc_dir.exists():
+            for lp in sorted(loc_dir.glob("*.json")):
+                out["locales"][lp.stem] = json.loads(lp.read_text(encoding="utf-8"))
         for p in sorted((pack / "knowledge").glob("*.json")):
             card = json.loads(p.read_text(encoding="utf-8"))
             out["knowledge"][card["id"]] = card
@@ -187,7 +223,7 @@ class Handler(SimpleHTTPRequestHandler):
         if self.path.startswith("/api/vm/start"):
             state = vm_state()
             if state != "running":
-                rc, out, err = vbm("startvm", VM, "--type", "headless")
+                rc, out, err = vm_start()
                 if rc != 0:
                     return self._json({"ok": False, "error": err or out}, 500)
             deadline = time.time() + 90
@@ -196,12 +232,17 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json({"ok": ssh_ready(), "state": vm_state(), "ssh": ssh_ready()})
         if self.path.startswith("/api/vm/reset"):
             if vm_state() == "running":
-                vbm("controlvm", VM, "poweroff")
+                vm_stop()
                 for _ in range(20):
                     if vm_state() != "running":
                         break
                     time.sleep(1)
-            rc, out, err = vbm("startvm", VM, "--type", "headless")
+            if BACKEND == "docker" and vm_state() == "missing":
+                rc, out, err = docker("compose", "-f", str(ROOT / COMPOSE_FILE), "up", "-d", "--build", timeout=600)
+            elif BACKEND == "docker":
+                rc, out, err = docker("restart", CONTAINER, timeout=120)
+            else:
+                rc, out, err = vm_start()
             if rc != 0:
                 return self._json({"ok": False, "error": err or out}, 500)
             deadline = time.time() + 120

@@ -19,8 +19,11 @@ ZeroDay Camp is a local, isolated training game. You play a rookie trainee and c
 Requirements:
 
 - Python 3
-- A preconfigured VirtualBox VM named <code>ZERODAY-target</code> (SSH <code>127.0.0.1:2222</code>, user <code>cadet</code>)
-- The VM image and <code>config/server.json</code> are **not** included in this repository
+- **Option A (full real VM):** a preconfigured VirtualBox VM named <code>ZERODAY-target</code> (SSH <code>127.0.0.1:2222</code>, user <code>cadet</code>); the VM image is not included.
+- **Option B (Docker, no VirtualBox):** install Docker Desktop and double-click <code>start-docker.bat</code>; it builds a Debian target container and maps port 2222.
+- **Option C (no VM):** open the page and click **Demo mode** in the terminal header; only the prologue is playable in a simulated terminal.
+
+The in-game language can be switched with **EN / 中文** in the top-right; English covers the UI, all 9 missions, and all 20 knowledge cards (playtest-quality translation).
 
 ~~~powershell
 # from the project directory
@@ -30,7 +33,7 @@ python -X utf8 server/app.py
 
 Open http://127.0.0.1:8766 and wait until the status shows **SSH connected**.
 
-See the [English playtest guide](docs/PLAYTEST.en.md) for a one-page version. If you need to rebuild the VM, see the Chinese docs under [docs/](docs/).
+If you need to rebuild the VM, see the Chinese docs under [docs/](docs/).
 
 ## Controls
 
@@ -46,7 +49,6 @@ See the [English playtest guide](docs/PLAYTEST.en.md) for a one-page version. If
 - Public playtest repo: https://github.com/spxzy-si/zeroday-camp
 - Issues: https://github.com/spxzy-si/zeroday-camp/issues
 - Maintenance flow: [docs/维护流程.md](docs/维护流程.md) — issue → triage → decision proposal → owner approval → batch changes → release
-- Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Known limits
 

@@ -36,6 +36,16 @@
 
 如果换机器，需要先按 docs 里的靶机说明重建 VM，并把 config/server.example.json 复制为 config/server.json。
 
+## 运行方式
+
+- VirtualBox：`start.bat`（完整真实 VM）
+- Docker：`start-docker.bat`（无需 VirtualBox，构建 Debian 容器）
+- 演示模式：无 VM 时点终端右上角「演示模式」，可玩序章
+
+## 语言
+
+界面右上角 EN / 中文；英文已覆盖 9 个任务与 20 张知识卡（试玩级翻译）。
+
 ## 已知限制
 
 - 内容密度：每章 1–2 个任务，不是设计稿里的每章 4–6 个；主线完整，但偏短。

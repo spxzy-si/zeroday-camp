@@ -21,9 +21,17 @@
 - 英文一页说明：[docs/PLAYTEST.en.pdf](docs/PLAYTEST.en.pdf)
 - 贡献指南：[CONTRIBUTING.md](CONTRIBUTING.md)
 - 全流程录像：[docs/assets/full-playthrough.mp4](docs/assets/full-playthrough.mp4)（116 秒，1280×720）
-- 启动：双击 [start.bat](start.bat)，或 `python -X utf8 server/app.py`
-- 浏览器：http://127.0.0.1:8766
-- 前置：本机已有 VirtualBox 靶机 `ZERODAY-target`（SSH 127.0.0.1:2222，用户 cadet）；仓库不含 VM 镜像与 `config/server.json`
+### 三种运行方式
+
+1. **VirtualBox（完整真实 VM）**：双击 [start.bat](start.bat)；需要本机已有靶机 `ZERODAY-target`（SSH 127.0.0.1:2222，用户 cadet）。
+2. **Docker（无需 VirtualBox）**：安装 Docker Desktop，双击 [start-docker.bat](start-docker.bat)；首次会构建 Debian 靶机容器并映射 2222。
+3. **演示模式（无 VM）**：打开页面，点终端右上角「演示模式」，可玩序章（模拟终端，非真实环境）。
+
+浏览器：http://127.0.0.1:8766
+
+### 语言
+
+右上角 **EN / 中文** 切换；英文已覆盖界面、9 个任务与 20 张知识卡（试玩级翻译）。
 
 ## 先读哪个
 
