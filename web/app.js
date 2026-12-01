@@ -454,7 +454,7 @@
     } else if (c === "clear") {
       state.term.clear();
     } else if (c === "help") {
-      demoOut("演示模式可用：ls / ls -la / pwd / whoami / cat README.first / cat notes.txt / clear / submit FLAG{...}");
+      demoOut(state.lang === "en" ? "Demo commands: ls / ls -la / pwd / whoami / cat README.first / cat notes.txt / clear / submit FLAG{...}" : "演示模式可用：ls / ls -la / pwd / whoami / cat README.first / cat notes.txt / clear / submit FLAG{...}");
     } else {
       demoOut("bash: " + c.split(/\s+/)[0] + ": command not found");
     }
@@ -816,10 +816,11 @@
   }
 
   function resetVM() {
-    $("#modal-title").textContent = "重置靶机";
-    $("#modal-body").innerHTML = '<p>重置会丢失当前靶机上的改动，并把任务文件恢复到初始状态。确定？</p>' +
-      '<p><button id="confirm-reset" class="action" style="max-width:180px">确认重置</button> ' +
-      '<button id="cancel-reset" class="ghost-btn">取消</button></p>';
+    var en = state.lang === "en";
+    $("#modal-title").textContent = en ? "Reset VM" : "重置靶机";
+    $("#modal-body").innerHTML = '<p>' + (en ? "This discards changes on the target and restores the mission files. Continue?" : "重置会丢失当前靶机上的改动，并把任务文件恢复到初始状态。确定？") + '</p>' +
+      '<p><button id="confirm-reset" class="action" style="max-width:180px">' + (en ? "Confirm reset" : "确认重置") + '</button> ' +
+      '<button id="cancel-reset" class="ghost-btn">' + (en ? "Cancel" : "取消") + '</button></p>';
     $("#modal").classList.remove("hidden");
     $("#confirm-reset").addEventListener("click", function () {
       $("#modal").classList.add("hidden");
@@ -833,12 +834,12 @@
   async function doResetVM() {
     var btn = $("#btn-reset-vm");
     btn.disabled = true;
-    btn.textContent = "重置中…";
+    btn.textContent = state.lang === "en" ? "Resetting…" : "重置中…";
     try {
       var r = await fetch("/api/vm/reset", { method: "POST" });
       var j = await r.json();
       if (j.ok) {
-        toast("靶机已重置到初始状态");
+        toast(state.lang === "en" ? "VM reset to the initial state" : "靶机已重置到初始状态");
         state.history = [];
         state.output = "";
         state.fileCache = {};
@@ -856,7 +857,7 @@
       toast("重置失败：" + e.message, false);
     } finally {
       btn.disabled = false;
-      btn.textContent = "重置靶机";
+      btn.textContent = state.lang === "en" ? "Reset VM" : "重置靶机";
       pollHealth();
     }
   }
